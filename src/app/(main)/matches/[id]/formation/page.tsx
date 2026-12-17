@@ -25,8 +25,8 @@ export default async function MatchFormationPage({ params }: { params: Promise<{
   const pool: PoolPlayer[] = [
     ...attendances
       .filter((a) => a.status === "going" && a.members)
-      .map((a) => ({ id: a.members!.id, name: a.members!.name, number: numOf(a.members!.member_numbers) })),
-    ...guests.map((g) => ({ id: `guest:${g.id}`, name: `${g.name} (용병)`, number: null })),
+      .map((a) => ({ id: a.members!.id, name: a.members!.name, number: numOf(a.members!.member_numbers), position: a.members!.position1 })),
+    ...guests.map((g) => ({ id: `guest:${g.id}`, name: `${g.name} (용병)`, number: null, position: g.position1 })),
   ];
 
   const details = [match.match_date, match.match_time?.slice(0, 5), match.place].filter(Boolean).join(" · ");

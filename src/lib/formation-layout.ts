@@ -41,7 +41,9 @@ export const PRESETS: Record<string, Slot[]> = {
 export const QUARTERS = [1, 2, 3, 4] as const;
 export type QuarterLineup = FormationLayout[string];
 export type LineupDraft = { base: QuarterLineup; overrides: Record<number, QuarterLineup> };
-export type PoolPlayer = { id: string; name: string; number: number | null };
+export type PlayerPosition = "GK" | "DF" | "MF" | "FW";
+/** position: 회원·용병의 주 포지션 (라인업 편집에서 자리 추천에 사용) */
+export type PoolPlayer = { id: string; name: string; number: number | null; position?: PlayerPosition | null };
 
 function clean(lineup: QuarterLineup | undefined, ids: Set<string>): QuarterLineup {
   const seen = new Set<string>();

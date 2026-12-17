@@ -6,8 +6,8 @@ import Image from "next/image";
 import { ArrowLeft, Share2, SlidersHorizontal, X } from "lucide-react";
 import { publishFormation, saveFormation } from "@/lib/actions/formations";
 import type { FormationLayout } from "@/lib/data/formations";
-import { effectiveLineup, PRESETS, QUARTERS, quarterCounts, quarterTarget, readLineup, serializeLineup, updateLineup, type LineupDraft, type PoolPlayer, type QuarterLineup, type QuarterTarget } from "@/lib/formation-layout";
-import { quarterCountColor } from "@/lib/lineup-colors";
+import { effectiveLineup, PRESETS, QUARTERS, quarterCounts, quarterTarget, readLineup, serializeLineup, updateLineup, type LineupDraft, type PlayerPosition, type PoolPlayer, type QuarterLineup, type QuarterTarget } from "@/lib/formation-layout";
+import { LINEUP_POSITION_COLORS, quarterCountColor, slotArea } from "@/lib/lineup-colors";
 import { createLineupImage } from "@/lib/lineup-image";
 import { toast } from "@/lib/toast";
 import { MatchWorkflow } from "@/components/match/match-workflow";
@@ -80,6 +80,17 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   const byName = (a: PoolPlayer, b: PoolPlayer) => a.name.localeCompare(b.name, "ko");
   const average = pool.length ? [...counts.values()].reduce((sum, c) => sum + c, 0) / pool.length : 0;
   const shortCount = pool.filter(p => countOf(p.id) < target.low).length;
+  const pickedLabel = picked?.type === "slot" ? PRESETS[lineup.preset][picked.slot]?.label : undefined;
+  const pickedArea = pickedLabel ? slotArea(pickedLabel) : undefined;
+  const positionOf = (id: string) => pool.find(p => p.id === id)?.position ?? null;
+  // 대기 선수: 자리를 먼저 고르면 그 자리에 맞는 주 포지션 선수를 위로 모은다.
+  const benchSorted = [...bench].sort(fewestFirst ? byFewest : byName);
+  const benchGroups = pickedArea
+    ? [
+      { key: "fit", title: `${pickedLabel} 추천 · ${AREA_LABEL[pickedArea]}`, items: benchSorted.filter(p => p.position === pickedArea) },
+      { key: "other", title: "다른 포지션", items: benchSorted.filter(p => p.position !== pickedArea) },
+    ].filter(group => group.key === "fit" || group.items.length)
+    : [{ key: "all", title: "", items: benchSorted }];
 
   const persist = useCallback((snapshot: LineupDraft, revision: number) => {
     setSaveStatus("saving");
@@ -173,6 +184,10 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     const next = picked?.type === "bench" && picked.id === memberId ? null : { type: "bench" as const, id: memberId };
     setPicked(next);
     if (next) requestAnimationFrame(() => boardRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }
+  function onBenchClick(event: React.MouseEvent<HTMLButtonElement>) {
+    const id = event.currentTarget.dataset.memberId;
+    if (id) tapBench(id);
   }
   function benchOut(slot: number) { arrange(lineup.assignments.filter(a => a.slot !== slot)); }
   async function navigate(path: string) {
@@ -270,16 +285,17 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"><span>{lineup.assignments.length} / 11명 배치</span>{isManager && <span role="status">{saveStatus === "error" ? <button type="button" onClick={() => void flush()} className="min-h-11 text-danger">저장 실패 · 다시 시도</button> : saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : saveStatus === "idle" ? "자동 저장" : "자동 저장됨"}</span>}</div>
       <div ref={boardRef}>
         {isManager && <PickGuide picked={picked} lineup={lineup} pool={pool} onBenchOut={benchOut} onCancel={() => setPicked(null)} />}
-        <LineupPitch lineup={lineup} pool={pool} onSelect={isManager && !recovery ? tapSlot : undefined} selectedSlot={picked?.type === "slot" ? picked.slot : null} targeting={picked !== null} badge={isManager ? id => <QuarterBadge count={countOf(id)} target={target} onPitch /> : undefined} />
+        <LineupPitch lineup={lineup} pool={pool} onSelect={isManager && !recovery ? tapSlot : undefined} selectedSlot={picked?.type === "slot" ? picked.slot : null} targeting={picked !== null} fitArea={picked?.type === "bench" ? positionOf(picked.id) : null} preferredOf={isManager ? positionOf : undefined} badge={isManager ? id => <QuarterBadge count={countOf(id)} target={target} onPitch /> : undefined} />
         {!isManager && <p className="mt-3 text-center text-xs text-muted">쿼터를 눌러 선수 배치를 확인하세요.</p>}
       </div>
       <section ref={benchRef} className="scroll-mb-24 rounded-2xl border border-line bg-card p-4">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-bold">대기 선수 {bench.length}명</h2>{isManager && <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/attendance`)} className="min-h-11 text-sm text-accent">참석 관리 ›</button>}</div>
         {isManager && bench.length > 1 && <div className="mt-1 flex items-center justify-between gap-2"><p className="text-xs text-muted">{picked?.type === "slot" ? <><b className="text-accent">{PRESETS[lineup.preset][picked.slot]?.label}</b> 자리에 넣을 선수를 탭하세요.</> : "선수를 탭한 뒤 구장의 자리를 탭하세요."}</p><div className="flex shrink-0 gap-1" role="group" aria-label="대기 선수 정렬">{([[true, "덜 뛴 순"], [false, "이름순"]] as const).map(([value, label]) => <button type="button" key={label} aria-pressed={fewestFirst === value} onClick={() => setFewestFirst(value)} className="min-h-9 rounded-lg bg-sunken px-2.5 text-xs font-bold text-muted aria-pressed:bg-accent aria-pressed:text-white">{label}</button>)}</div></div>}
-        {isManager ? <div className="mt-2 flex flex-wrap gap-2">{[...bench].sort(fewestFirst ? byFewest : byName).map(p => {
-          const active = picked?.type === "bench" && picked.id === p.id;
-          return <button type="button" key={p.id} disabled={Boolean(recovery) || busy} onClick={() => tapBench(p.id)} aria-pressed={active} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-sunken px-3 text-sm aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:font-bold aria-pressed:text-accent disabled:opacity-50">{p.name}<QuarterBadge count={countOf(p.id)} target={target} /></button>;
-        })}</div>
+        {isManager ? benchGroups.map(group => <div key={group.key}>
+          {group.title && <p className="mt-3 text-xs font-bold text-muted">{group.title}</p>}
+          {group.items.length ? <div className="mt-2 flex flex-wrap gap-2">{group.items.map(p => <button type="button" key={p.id} disabled={Boolean(recovery) || busy} data-member-id={p.id} onClick={onBenchClick} aria-pressed={picked?.type === "bench" && picked.id === p.id} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border bg-sunken px-3 text-sm aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:font-bold aria-pressed:text-accent disabled:opacity-50 ${group.key === "fit" ? "border-accent" : "border-line"}`}>{p.position && <PositionBadge position={p.position} />}{p.name}<QuarterBadge count={countOf(p.id)} target={target} /></button>)}</div>
+            : group.key === "fit" && <p className="mt-1 text-xs text-muted">맞는 포지션의 대기 선수가 없어요.</p>}
+        </div>)
         : <div className="mt-2 flex flex-wrap gap-2">{bench.map(p => <span key={p.id} className="rounded-lg bg-sunken px-2 py-2 text-xs text-muted">{p.name}</span>)}</div>}
         {pool.length === 0 && <p className="mt-2 text-sm text-muted">참석자를 등록하면 라인업을 배치할 수 있어요.</p>}
         {pool.length > 0 && !bench.length && <p className="mt-2 text-xs text-muted">참석자 전원이 배치됐어요.</p>}
@@ -328,4 +344,13 @@ function PickGuide({ picked, lineup, pool, onBenchOut, onCancel }: {
     {picked?.type === "slot" && slotMember && <button type="button" onClick={() => onBenchOut(picked.slot)} className="min-h-9 shrink-0 rounded-lg border border-line bg-card px-2.5 text-xs">대기로 빼기</button>}
     {picked && <button type="button" onClick={onCancel} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-accent">취소</button>}
   </div>;
+}
+
+const AREA_LABEL: Record<PlayerPosition, string> = { GK: "골키퍼", DF: "수비수", MF: "미드필더", FW: "공격수" };
+
+function PositionBadge({ position }: { position: PlayerPosition }) {
+  const color = LINEUP_POSITION_COLORS[position];
+  return <span style={{ backgroundColor: color.background, color: color.foreground, borderColor: color.border }} className="flex h-[18px] min-w-[26px] shrink-0 items-center justify-center rounded-md border px-1 text-[10px] font-extrabold leading-none">
+    <span aria-hidden>{position}</span><span className="sr-only">{AREA_LABEL[position]}</span>
+  </span>;
 }

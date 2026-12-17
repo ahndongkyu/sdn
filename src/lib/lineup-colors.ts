@@ -6,11 +6,16 @@ export const LINEUP_POSITION_COLORS = {
   FW: { background: "#f2ccd9", foreground: "#79354f", border: "#bf8b9d" },
 } as const;
 
+// 구장 자리(LB, CDM 등)가 속한 포지션 구역
+export function slotArea(label: string): keyof typeof LINEUP_POSITION_COLORS {
+  if (label === "GK") return "GK";
+  if (["LB", "RB", "CB", "LWB", "RWB"].includes(label)) return "DF";
+  if (["LW", "RW", "ST", "CF"].includes(label)) return "FW";
+  return "MF";
+}
+
 export function lineupPositionColor(label: string) {
-  if (label === "GK") return LINEUP_POSITION_COLORS.GK;
-  if (["LB", "RB", "CB", "LWB", "RWB"].includes(label)) return LINEUP_POSITION_COLORS.DF;
-  if (["LW", "RW", "ST", "CF"].includes(label)) return LINEUP_POSITION_COLORS.FW;
-  return LINEUP_POSITION_COLORS.MF;
+  return LINEUP_POSITION_COLORS[slotArea(label)];
 }
 
 // 출전 쿼터 수 배지 색 (권장 범위 기준)
