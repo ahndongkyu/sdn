@@ -1,18 +1,19 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Trophy, ChevronRight, Calendar, MapPin, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun, Droplet, Wind, Play, ClipboardList } from "lucide-react";
+import { Trophy, ChevronRight, Calendar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun } from "lucide-react";
 import { getAttendanceSummary, getMatches, getMyAttendanceRaw, getTeamStats, isPast } from "@/lib/data/matches";
 import { getMemberStat } from "@/lib/data/stats";
 import { getFormation } from "@/lib/data/formations";
 import { getMyProfile } from "@/lib/data/auth";
 import { getNotifications } from "@/lib/data/notifications";
 import { getMatchWeather } from "@/lib/weather";
-import { formatDateKo, dday, matchCode, regionLabel } from "@/lib/format";
+import { formatDateKo, dday } from "@/lib/format";
 import { NextMatchActions } from "@/components/match/next-match-actions";
-import { VideoButton } from "@/components/match/video-button";
 import { PlaceCopy } from "@/components/match/place-copy";
-import { MatchCode } from "@/components/match/match-code";
 import { BellButton } from "@/components/layout/bell-button";
+import { Card } from "@/components/ui/card";
+import { Badge, ResultBadge } from "@/components/ui/badge";
+import { SectionHeader } from "@/components/ui/section-header";
 import { todayInSeoul } from "@/lib/date";
 import { SEASON_START } from "@/lib/season";
 
@@ -36,10 +37,8 @@ export default async function HomePage() {
 
   const upcoming = matches.filter((m) => !isPast(m)).sort((a, b) => a.match_date.localeCompare(b.match_date));
   const next = upcoming[0] ?? null;
-  const nextCode = next ? matchCode(matches, next) : null;
   const last = matches.filter((match) => isPast(match) && match.status !== "cancelled")[0] ?? null;
 
-  // 날씨는 외부 API라 Suspense로 분리 스트리밍 (홈 렌더를 막지 않음)
   const [myStatus, nextFormation, nextSummary] = await Promise.all([
     next && myMemberId ? getMyAttendanceRaw(next.id, myMemberId) : Promise.resolve(null),
     next ? getFormation(next.id) : Promise.resolve(null),
@@ -48,272 +47,132 @@ export default async function HomePage() {
   const hasLineup = !!nextFormation;
   const diff = team.gf - team.ga;
 
+  const nextTitle = next ? (next.type === "self" ? "자체전" : `vs ${next.opponent}`) : "";
+
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3">
       {/* 브랜드 헤더 */}
-      <div className="flex items-center justify-between pb-1 pt-1">
+      <div className="flex min-h-11 items-center justify-between">
         <span className="brand-mark h-7 w-[78px]" role="img" aria-label="SDN FC" />
         <div className="flex items-center gap-3">
-          <span className="text-[13px] text-subtle">{member?.name ?? "회원"}님</span>
+          <span className="text-body-sm text-muted">{member?.name ?? "회원"}님</span>
           <BellButton latestAt={latestNotifAt} />
         </div>
       </div>
 
-      {showRecap && (
-        <Link href={`/stats/recap?season=${recapSeason}`} className="flex items-center gap-3 rounded-[18px] border border-line px-3.5 py-3.5 soft-card" style={{ background: "linear-gradient(120deg, var(--sdn-blue-tint), var(--sdn-surface))" }}>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent text-white"><Trophy size={20} aria-hidden /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-extrabold text-fg">{recapSeason} 시즌 결산</span>
-            <span className="mt-0.5 block text-[12px] text-subtle">득점왕·출석왕과 내 시즌 카드 보기</span>
-          </span>
-          <ChevronRight size={18} className="shrink-0 text-subtle" aria-hidden />
-        </Link>
+      {/* 다음 경기 — 날짜·상대·장소 + 투표만. 상세 정보는 경기 상세로 */}
+      {next ? (
+        <Card aria-label="다음 경기">
+          <div className="flex items-center gap-2">
+            <Badge tone="accent">{dday(next.match_date)}</Badge>
+            <span className="text-body-sm text-muted">{formatDateKo(next.match_date).full}{next.match_time ? ` ${next.match_time}` : ""}</span>
+          </div>
+          <Link href={`/matches/${next.id}`} className="mt-2 block truncate text-title-2 font-bold text-fg">{nextTitle}</Link>
+          <div className="flex min-w-0 items-center gap-1 text-body-sm text-muted">
+            {next.place_address ? <PlaceCopy place={next.place ?? next.place_address} address={next.place_address} /> : next.place && <span className="truncate">{next.place}</span>}
+            <Suspense fallback={null}>
+              <WeatherLine date={next.match_date} time={next.match_time} lat={next.place_lat} lng={next.place_lng} />
+            </Suspense>
+          </div>
+          <NextMatchActions matchId={next.id} current={myStatus} hasLineup={hasLineup} summary={nextSummary!} canVote={!!myMemberId && next.status !== "cancelled"} />
+        </Card>
+      ) : (
+        <Card className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sunken text-muted"><Calendar size={20} aria-hidden /></span>
+          <div>
+            <div className="text-body font-bold text-fg">예정된 경기가 없어요</div>
+            <div className="text-caption text-muted">운영진이 경기를 등록하면 여기 표시돼요</div>
+          </div>
+        </Card>
       )}
 
-      {/* 팀 시즌 성적 — 히어로 */}
-      <section className="hero-card px-[22px] py-[20px]">
-        <div className="relative flex items-center justify-between">
-          <span className="text-[12px] font-bold tracking-[0.2px]" style={{ color: "var(--sdn-hero-accent)" }}>팀 시즌 성적</span>
-          <span className="text-[11.5px]" style={{ color: "var(--sdn-on-hero-sub)" }}>{season} · 총 {team.count}경기{seasonClosed && " · 마감"}</span>
+      {/* 지난 경기 — 한 줄 */}
+      {last && (
+        <Card as={Link} href={`/matches/${last.id}`} className="flex items-center gap-3 py-3" aria-label="지난 경기 기록">
+          <ResultBadge scoreFor={last.score_for} scoreAgainst={last.score_against} selfMatch={last.type === "self"} short />
+          <span className="min-w-0 flex-1 truncate text-body font-bold text-fg">
+            {last.type === "self" ? "자체전" : `vs ${last.opponent}`}
+            <span className="ml-1.5 text-caption font-medium text-muted">{formatDateKo(last.match_date).short}</span>
+          </span>
+          <span className="text-title-3 font-extrabold tabular-nums text-fg">{last.score_for ?? "-"} : {last.score_against ?? "-"}</span>
+          <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+        </Card>
+      )}
+
+      {/* 시즌 — 묶음 사이 24 (gap 12 + mt 12) */}
+      <div className="mt-3">
+        <SectionHeader title={`${season} 시즌${seasonClosed ? " · 마감" : ""}`} href={`/stats?season=${season}`} action="전체 기록" />
+      </div>
+      <section className="hero-card flex items-center justify-between gap-4 p-5" aria-label="팀 시즌 성적">
+        <div className="relative">
+          <div className="text-caption text-onpanelmuted">팀 승률</div>
+          <div className="text-display font-extrabold tabular-nums" style={{ color: "var(--sdn-hero-num)" }}>{team.winRate}%</div>
         </div>
-        <div className="relative mt-4 flex items-end gap-4">
-          <div>
-            <div className="text-[42px] font-extrabold leading-none tracking-[-1.5px] tabular-nums" style={{ color: "var(--sdn-hero-num)" }}>
-              {team.winRate}<span className="text-[22px]">%</span>
-            </div>
-            <div className="mt-1.5 text-[11.5px]" style={{ color: "var(--sdn-on-hero-sub)" }}>승률</div>
-          </div>
-          <div className="flex flex-1 justify-end gap-1.5">
-            <Pill label="승" value={team.win} />
-            <Pill label="무" value={team.draw} />
-            <Pill label="패" value={team.loss} />
-          </div>
-        </div>
-        <div className="relative my-[15px] h-px" style={{ background: "var(--sdn-hero-line)" }} />
-        <div className="relative flex justify-between text-center">
-          <HeroStat value={team.gf} label="총 득점" />
-          <div className="w-px" style={{ background: "var(--sdn-hero-line)" }} />
-          <HeroStat value={team.ga} label="총 실점" />
-          <div className="w-px" style={{ background: "var(--sdn-hero-line)" }} />
-          <HeroStat value={`${diff >= 0 ? "+" : ""}${diff}`} label="득실차" accent />
+        <div className="relative text-right">
+          <div className="text-title-3 font-bold tabular-nums text-onpanel">{team.win}승 {team.draw}무 {team.loss}패</div>
+          <div className="text-caption tabular-nums text-onpanelmuted">{team.count}경기 · 득실 {diff >= 0 ? "+" : ""}{diff}</div>
         </div>
       </section>
 
-      {/* 내 기록 — 회원 계정 연결 시에만 노출 */}
+      {/* 내 기록 — 회원 계정 연결 시에만 */}
       {myStat && (
-        <Link href={`/stats?season=${season}`} className="relative block overflow-hidden rounded-[18px] border border-borderblue bg-card px-3.5 py-3.5 soft-card">
-          <span className="absolute inset-x-0 top-0 h-[3px] bg-accent" aria-hidden />
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-[13px] font-extrabold text-fg">내 기록</span>
-            <span className="text-[10.5px] font-medium text-subtle">{season} 시즌{seasonClosed && " · 마감"}</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
+        <Card as={Link} href={`/stats?season=${season}`} aria-label="내 시즌 기록">
+          <div className="text-caption text-muted">내 기록</div>
+          <div className="mt-2 grid grid-cols-4 text-center">
             <PersonalStat value={myStat.games} label="경기" />
-            <PersonalStat value={myStat.goals} label="득점" />
+            <PersonalStat value={myStat.goals} label="골" />
             <PersonalStat value={myStat.assists} label="도움" />
-            <PersonalStat value={`${myStat.attendRate}%`} label="출석" accent />
+            <PersonalStat value={`${myStat.attendRate}%`} label="출석" />
           </div>
-        </Link>
+        </Card>
       )}
 
-      {/* 다음 경기 */}
-      {next ? (
-        <section className="rounded-[20px] border border-line bg-card p-4 soft-card">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-[12.5px] font-bold text-subtle">다음 경기</span>
-              <MatchCode>{nextCode}</MatchCode>
-            </div>
-            <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-white btn-glow">{dday(next.match_date)}</span>
-          </div>
-          <Link href={`/matches/${next.id}`} className={`block ${next.place_address || next.place ? "" : "mb-3.5"}`}>
-            <div className="mb-3 flex items-center justify-center gap-4">
-              <Crest label="우리팀" badge="SDN" />
-              <span className="text-[15px] text-muted">VS</span>
-              <Crest label={next.opponent} badge={next.opponent.slice(0, 2)} opp />
-            </div>
-            <div className="text-center text-[13px] text-muted">
-              <Calendar size={14} className="mr-1 inline align-[-2px] text-subtle" />
-              {formatDateKo(next.match_date).full} {next.match_time ?? ""}
-            </div>
-          </Link>
-          {(next.place_address || next.place) && (
-            <div className="mb-3.5 mt-1.5 text-center text-[13px] text-muted">
-              {next.place_address ? (
-                <div className="flex justify-center"><PlaceCopy place={next.place ?? next.place_address} address={next.place_address} /></div>
-              ) : (
-                <div><MapPin size={14} className="mr-1 inline align-[-2px] text-subtle" /> {next.place}</div>
-              )}
-            </div>
-          )}
-          <NextMatchActions matchId={next.id} current={myStatus} hasLineup={hasLineup} summary={nextSummary!} canVote={!!myMemberId && next.status !== "cancelled"} />
-        </section>
-      ) : (
-        <section className="flex items-center gap-3.5 rounded-[20px] border border-dashed bg-card px-[18px] py-4" style={{ borderColor: "var(--sdn-dash)" }}>
-          <span className="flex h-11 w-11 items-center justify-center rounded-[14px]" style={{ background: "color-mix(in srgb, var(--sdn-pink) 20%, transparent)" }}>
-            <Calendar size={20} style={{ color: "var(--sdn-pink)" }} />
+      {/* 시즌 결산 (12·1월) */}
+      {showRecap && (
+        <Card as={Link} href={`/stats/recap?season=${recapSeason}`} className="flex items-center gap-3 py-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tint text-accent"><Trophy size={20} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-bold text-fg">{recapSeason} 시즌 결산</span>
+            <span className="block text-caption text-muted">득점왕·출석왕과 내 시즌 카드</span>
           </span>
-          <div>
-            <div className="text-[14px] font-bold text-fg">예정된 경기가 없어요</div>
-            <div className="mt-0.5 text-[12px] text-subtle">운영진이 경기를 등록하면 여기 표시됩니다</div>
-          </div>
-        </section>
-      )}
-
-      {/* 경기 날씨 (외부 API — 스트리밍) */}
-      {next && (
-        <Suspense fallback={<WeatherSkeleton region={regionLabel(next.place_address)} />}>
-          <WeatherCard date={next.match_date} time={next.match_time} lat={next.place_lat} lng={next.place_lng} region={regionLabel(next.place_address)} />
-        </Suspense>
-      )}
-
-      {/* 지난 경기 */}
-      {last && (
-        <section className="rounded-[20px] border border-line bg-card p-3.5 soft-card">
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-[12.5px] font-bold text-subtle">지난 경기</span>
-            <LastBadge f={last.score_for} a={last.score_against} self={last.type === "self"} />
-          </div>
-          <div className="mb-3 flex items-start justify-center gap-5">
-            <Crest label={last.type === "self" ? "A팀" : "SDN"} badge={last.type === "self" ? "A" : "SDN"} small />
-            <span className="flex h-[46px] items-center text-[32px] font-extrabold leading-none tracking-[1px] text-fg tabular-nums">{last.score_for ?? "-"} : {last.score_against ?? "-"}</span>
-            <Crest label={last.type === "self" ? "B팀" : last.opponent} badge={last.type === "self" ? "B" : last.opponent.slice(0, 2)} opp small />
-          </div>
-          <div className="flex gap-2">
-            {last.youtube_url ? (
-              <VideoButton url={last.youtube_url} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-[13px] font-medium text-white">
-                <Play size={15} className="text-red" fill="currentColor" /> 경기 영상
-              </VideoButton>
-            ) : (
-              <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sunken py-2.5 text-[13px] text-faint" aria-disabled="true">
-                <Play size={15} /> 영상 준비중
-              </span>
-            )}
-            <Link href={`/matches/${last.id}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-tint py-3 text-[13px] font-bold text-accent">
-              <ClipboardList size={15} /> 경기 기록
-            </Link>
-          </div>
-        </section>
+          <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+        </Card>
       )}
     </div>
   );
 }
 
-function Pill({ label, value }: { label: string; value: number }) {
+function PersonalStat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="w-12 rounded-[13px] py-2 text-center" style={{ background: "var(--sdn-hero-chip)" }}>
-      <div className="text-[17px] font-extrabold text-white tabular-nums">{value}</div>
-      <div className="mt-0.5 text-[10.5px]" style={{ color: "var(--sdn-on-hero-sub)" }}>{label}</div>
+    <div className="min-w-0">
+      <div className="text-title-2 font-extrabold tabular-nums text-fg">{value}</div>
+      <div className="text-caption text-muted">{label}</div>
     </div>
-  );
-}
-function HeroStat({ value, label, accent }: { value: string | number; label: string; accent?: boolean }) {
-  return (
-    <div className="flex-1">
-      <div className="text-[19px] font-extrabold tabular-nums" style={{ color: accent ? "var(--sdn-pink)" : "#fff" }}>{value}</div>
-      <div className="mt-0.5 text-[11px]" style={{ color: "var(--sdn-on-hero-sub)" }}>{label}</div>
-    </div>
-  );
-}
-function PersonalStat({ value, label, accent }: { value: string | number; label: string; accent?: boolean }) {
-  return (
-    <div className={`min-w-0 rounded-[11px] px-1 py-2 text-center ${accent ? "bg-tint" : "bg-sunken/70"}`}>
-      <div className={`text-[18px] font-extrabold leading-none tabular-nums ${accent ? "text-accent" : "text-fg"}`}>{value}</div>
-      <div className={`mt-1.5 text-[10px] font-medium ${accent ? "text-accent" : "text-subtle"}`}>{label}</div>
-    </div>
-  );
-}
-function Crest({ label, badge, opp, small }: { label: string; badge: string; opp?: boolean; small?: boolean }) {
-  const size = small ? "h-[46px] w-[46px]" : "h-[46px] w-[46px]";
-  return (
-    <div className="text-center">
-      <div
-        className={`mx-auto mb-2 flex ${size} items-center justify-center rounded-[14px] text-[11.5px] font-bold ${opp ? "text-muted" : "text-white"}`}
-        style={opp ? { background: "var(--sdn-surface-2)" } : { background: "linear-gradient(150deg, var(--sdn-blue), #14213d)" }}
-      >
-        {badge}
-      </div>
-      <div className={`max-w-[70px] truncate text-[12px] font-bold ${opp ? "text-muted" : "text-fg"}`}>{label}</div>
-    </div>
-  );
-}
-function WeatherShell({ date, time, region, children }: { date?: string; time?: string | null; region: string | null; children: React.ReactNode }) {
-  return (
-    <section className="rounded-[20px] border border-line bg-card p-3.5 soft-card">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[13px] text-muted"><Cloud size={15} className="mr-1 inline align-[-2px]" /> {region ?? "경기 날씨"}</span>
-        {date && <span className="text-[11px] text-subtle">{formatDateKo(date).short} {time ?? ""}</span>}
-      </div>
-      {children}
-    </section>
   );
 }
 
-async function WeatherCard({ date, time, lat, lng, region }: { date: string; time: string | null; lat: number | null; lng: number | null; region: string | null }) {
+// 날씨: 외부 API라 스트리밍. 기온만, 비 올 확률은 30% 이상일 때만. 예보가 없으면(먼 날짜) 표시하지 않는다.
+async function WeatherLine({ date, time, lat, lng }: { date: string; time: string | null; lat: number | null; lng: number | null }) {
   const weather = await getMatchWeather(date, time, lat ?? undefined, lng ?? undefined);
+  if (!weather) return null;
   return (
-    <WeatherShell date={date} time={time} region={region}>
-      {weather ? (
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <WeatherIcon code={weather.code} hour={weather.hour} />
-            <div>
-              <div className="text-[28px] font-bold leading-none text-fg">{weather.temp}°</div>
-              <div className="mt-1 text-xs text-muted">체감 {weather.feels}°</div>
-            </div>
-          </div>
-          <div className="flex gap-4 text-center">
-            <WStat icon={<Droplet size={16} className="text-accent" />} v={`${weather.precip}%`} l="강수" />
-            <WStat icon={<Wind size={16} className="text-muted" />} v={`${weather.wind}㎧`} l="바람" />
-          </div>
-        </div>
-      ) : (
-        <div className="py-2 text-center text-[12px] text-subtle">경기일이 가까워지면 날씨가 표시돼요</div>
-      )}
-    </WeatherShell>
+    <span className="flex shrink-0 items-center gap-1 tabular-nums">
+      <span aria-hidden>·</span>
+      <WeatherIcon code={weather.code} hour={weather.hour} />
+      <span>{weather.temp}°{weather.precip >= 30 && ` · 비 ${weather.precip}%`}</span>
+    </span>
   );
 }
 
 function WeatherIcon({ code, hour }: { code: number; hour: number }) {
-  const className = "text-warn";
-  if (code >= 95) return <CloudLightning size={36} className={className} />;
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain size={36} className={className} />;
-  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return <Snowflake size={34} className={className} />;
-  if (code === 45 || code === 48) return <CloudFog size={36} className={className} />;
-  if (code === 1 || code === 2) return <CloudSun size={36} className={className} />;
-  if (code === 3) return <Cloud size={36} className={className} />;
-  return hour >= 19 || hour < 6 ? <MoonStar size={36} className={className} /> : <Sun size={36} className={className} />;
+  const props = { size: 16, className: "shrink-0 text-warn", "aria-hidden": true } as const;
+  if (code >= 95) return <CloudLightning {...props} />;
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain {...props} />;
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return <Snowflake {...props} />;
+  if (code === 45 || code === 48) return <CloudFog {...props} />;
+  if (code === 1 || code === 2) return <CloudSun {...props} />;
+  if (code === 3) return <Cloud {...props} />;
+  return hour >= 19 || hour < 6 ? <MoonStar {...props} /> : <Sun {...props} />;
 }
 
-function WeatherSkeleton({ region }: { region: string | null }) {
-  return (
-    <WeatherShell region={region}>
-      <div className="flex animate-pulse items-center gap-3">
-        <div className="h-9 w-9 rounded-full bg-sunken" />
-        <div className="h-7 w-16 rounded bg-sunken" />
-      </div>
-    </WeatherShell>
-  );
-}
 
-function WStat({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) {
-  return (
-    <div>
-      {icon}
-      <div className="mt-0.5 text-sm text-fg">{v}</div>
-      <div className="text-[10px] text-subtle">{l}</div>
-    </div>
-  );
-}
-function LastBadge({ f, a, self }: { f: number | null; a: number | null; self?: boolean }) {
-  if (self) {
-    if (f === null || a === null) return null;
-    const label = f > a ? "A팀 승" : f < a ? "B팀 승" : "무승부";
-    return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: f === a ? "var(--sdn-draw)" : f > a ? "var(--sdn-team-a)" : "var(--sdn-team-b)" }}>{label}</span>;
-  }
-  const win = f !== null && a !== null && f > a;
-  const draw = f === a;
-  const label = win ? "승리" : draw ? "무승부" : "패배";
-  const bg = win ? "var(--sdn-win)" : draw ? "var(--sdn-draw)" : "var(--sdn-danger)";
-  return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: bg }}>{label}</span>;
-}

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Shirt, Lock, ChevronRight, Check } from "lucide-react";
+import { Shirt, Check, ChevronRight } from "lucide-react";
 import { setAttendance } from "@/lib/actions/matches";
 import type { AttendanceSummary, AttendStatus } from "@/lib/data/matches";
 import { toast } from "@/lib/toast";
@@ -52,8 +52,15 @@ export function NextMatchActions({
     });
   }
 
+  // 0명인 항목은 빼고 보여준다
+  const tally = [
+    counts.undecided > 0 && `미정 ${counts.undecided}`,
+    counts.notGoing > 0 && `불참 ${counts.notGoing}`,
+    counts.noResponse > 0 && `미응답 ${counts.noResponse}`,
+  ].filter(Boolean).join(" · ");
+
   return (
-    <div>
+    <div className="mt-4">
       <div className="flex gap-2" role="group" aria-label="이번 경기 참석 투표">
         {OPTS.map((o) => {
           const on = mine === o.v;
@@ -61,37 +68,27 @@ export function NextMatchActions({
             <button
               key={o.v}
               type="button"
-              disabled={!canVote}
+              disabled={!canVote || pending}
               aria-pressed={on}
               onClick={() => vote(o.v)}
-              className="flex min-h-[46px] flex-1 items-center justify-center gap-1 rounded-[12px] text-[14px] font-extrabold disabled:opacity-60"
+              className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl text-body font-bold disabled:opacity-60"
               style={on ? { background: o.bg, color: "#fff" } : { background: "var(--sdn-surface-2)", color: "var(--sdn-muted)" }}
             >
-              {on && <Check size={15} strokeWidth={3} aria-hidden />}{o.label}
+              {on && <Check size={16} strokeWidth={3} aria-hidden />}{o.label}
             </button>
           );
         })}
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-[12px] text-muted">
-        <span aria-live="polite">
-          참석 <b className="text-fg">{counts.going}</b> · 미정 {counts.undecided} · 불참 {counts.notGoing}{counts.noResponse > 0 && ` · 미응답 ${counts.noResponse}`}
-        </span>
-        <Link href={`/matches/${matchId}/attend`} className="flex shrink-0 items-center font-bold text-accent">
-          명단·댓글 <ChevronRight size={14} aria-hidden />
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <Link href={`/matches/${matchId}/attend`} className="flex min-w-0 items-center text-body-sm text-muted" aria-live="polite">
+          <span className="truncate"><b className="font-bold text-fg">참석 {counts.going}명</b>{tally && ` · ${tally}`}</span>
+          <ChevronRight size={14} className="shrink-0" aria-hidden />
         </Link>
-      </div>
-      {canVote && !mine && !pending && <p className="mt-1.5 text-[12px] text-subtle">탭 한 번이면 저장돼요. 바뀌면 언제든 다시 누르세요.</p>}
-
-      <div className="mt-3">
-        {hasLineup ? (
-          <Link href={`/matches/${matchId}/formation`} className="flex min-h-10 items-center justify-center gap-1.5 rounded-[12px] bg-tint text-[13px] font-bold text-accent">
-            <Shirt size={15} aria-hidden /> 라인업 보기
+        {hasLineup && (
+          <Link href={`/matches/${matchId}/formation`} className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-accent">
+            <Shirt size={15} aria-hidden /> 라인업<ChevronRight size={14} aria-hidden />
           </Link>
-        ) : (
-          <div className="flex min-h-10 items-center justify-center gap-1.5 rounded-[12px] bg-sunken text-[13px] font-medium text-subtle">
-            <Lock size={14} aria-hidden /> 라인업 준비중
-          </div>
         )}
       </div>
     </div>

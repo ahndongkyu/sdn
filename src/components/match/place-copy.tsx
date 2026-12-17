@@ -17,10 +17,11 @@ export function PlaceCopy({ place, address }: { place: string; address: string }
     <button
       type="button"
       onClick={copy}
-      className="mt-1 inline-flex items-center gap-1 rounded-lg bg-sunken px-2.5 py-1 text-[12px] text-muted"
+      aria-label={`${place} 주소 복사`}
+      className="inline-flex min-w-0 items-center gap-1 text-body-sm text-muted"
     >
-      <MapPin size={13} className="text-accent" /> {place}
-      <Copy size={12} className="ml-0.5 text-subtle" />
+      <MapPin size={14} className="shrink-0 text-accent" aria-hidden /> <span className="truncate">{place}</span>
+      <Copy size={12} className="shrink-0 text-muted" aria-hidden />
     </button>
   );
 }

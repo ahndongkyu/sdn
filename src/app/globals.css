@@ -282,7 +282,7 @@ body {
 .hero-card {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 20px; /* 기준: 큰 카드 rounded-3xl */
   background: var(--sdn-hero-grad);
   border: 1px solid var(--sdn-hero-border);
   box-shadow: var(--sdn-shadow-hero);
