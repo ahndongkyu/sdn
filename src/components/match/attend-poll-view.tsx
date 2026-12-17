@@ -27,6 +27,7 @@ export function AttendPollView({
   myStatus: initialMyStatus,
   comments,
   canInteract,
+  myMemberId,
 }: {
   matchId: string;
   title: string;
@@ -36,10 +37,17 @@ export function AttendPollView({
   myStatus: Status | null;
   comments: AttendComment[];
   canInteract: boolean;
+  myMemberId: string | null;
 }) {
   const router = useRouter();
-  const [myStatus, setMyStatus] = useState<Status | null>(initialMyStatus);
-  const [counts, setCounts] = useState({ going: groups.going.length, notGoing: groups.notGoing.length, undecided: groups.undecided.length });
+  // 서버 값과 다를 때만 내 투표를 낙관적으로 반영한다. 저장 후 새로고침되면 서버 명단이 그대로 쓰인다.
+  const [optimistic, setOptimistic] = useState<{ from: Status | null; to: Status } | null>(null);
+  const myStatus = optimistic && optimistic.from === initialMyStatus ? optimistic.to : initialMyStatus;
+  const counts = { going: groups.going.length, notGoing: groups.notGoing.length, undecided: groups.undecided.length };
+  if (myStatus !== initialMyStatus) {
+    if (initialMyStatus) counts[initialMyStatus] -= 1;
+    if (myStatus) counts[myStatus] += 1;
+  }
   const [showModal, setShowModal] = useState(false);
   const [newC, setNewC] = useState("");
   const [, start] = useTransition();
@@ -48,34 +56,31 @@ export function AttendPollView({
 
   function vote(v: Status) {
     if (!canInteract || v === myStatus) return;
-    setCounts((c) => {
-      const n = { ...c };
-      if (myStatus) n[myStatus] -= 1;
-      n[v] += 1;
-      return n;
-    });
-    setMyStatus(v);
+    setOptimistic({ from: initialMyStatus, to: v });
     start(async () => {
       const result = await setAttendance(matchId, v);
-      if (result.ok) return;
-      setCounts((c) => {
-        const n = { ...c };
-        n[v] -= 1;
-        if (myStatus) n[myStatus] += 1;
-        return n;
-      });
-      setMyStatus(myStatus);
-      toast(result.message);
+      if (!result.ok) { setOptimistic(null); toast(result.message); return; }
+      // 명단 보기에 내 이름이 바로 옮겨지도록 서버 명단을 다시 받는다.
+      router.refresh();
     });
   }
 
   function submit() {
     if (!newC.trim()) return;
-    start(async () => { await addAttendComment(matchId, newC); setNewC(""); router.refresh(); });
+    start(async () => {
+      const result = await addAttendComment(matchId, newC);
+      if (!result.ok) { toast(result.message); return; }
+      setNewC("");
+      router.refresh();
+    });
   }
   function remove(id: string) {
     if (!window.confirm("댓글을 삭제할까요?")) return;
-    start(async () => { await deleteAttendComment(matchId, id); router.refresh(); });
+    start(async () => {
+      const result = await deleteAttendComment(matchId, id);
+      if (!result.ok) toast(result.message);
+      router.refresh();
+    });
   }
 
   return (
@@ -138,7 +143,7 @@ export function AttendPollView({
                   <div className="mt-0.5 whitespace-pre-line text-[13px] leading-snug text-fg">{c.body}</div>
                   <div className="mt-1 flex items-center gap-3 text-[10.5px] text-subtle">
                     <span>{timeago(c.createdAt)}</span>
-                    <button onClick={() => remove(c.id)} className="font-bold text-faint">삭제</button>
+                    {c.authorId === myMemberId && <button onClick={() => remove(c.id)} className="font-bold text-faint">삭제</button>}
                   </div>
                 </div>
               </div>
@@ -153,7 +158,7 @@ export function AttendPollView({
           <input
             value={newC}
             onChange={(e) => setNewC(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) submit(); }}
             placeholder="댓글을 남겨보세요…"
             className="min-w-0 flex-1 bg-transparent px-3 text-[13px] outline-none"
           />

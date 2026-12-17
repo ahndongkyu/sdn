@@ -28,7 +28,7 @@ export default async function MatchCommentPage({ params }: { params: Promise<{ i
         <span className="text-[12px] text-subtle">{match.type === "self" ? "자체전" : `vs ${match.opponent}`}{score}</span>
       </div>
 
-      <TalkView matchId={id} talk={talk} isManager={isManager} canComment={!!myMemberId} />
+      <TalkView matchId={id} talk={talk} isManager={isManager} canComment={!!myMemberId} myMemberId={myMemberId} />
     </div>
   );
 }

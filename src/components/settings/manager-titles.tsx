@@ -46,7 +46,7 @@ export function ManagerTitles({ titles, managers }: { titles: ManagerTitle[]; ma
                 autoFocus
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) add(); }}
                 placeholder="예: 감독, 총무, 주장"
                 className="input flex-1"
               />

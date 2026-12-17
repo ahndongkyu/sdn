@@ -71,6 +71,7 @@ export default async function AttendPollPage({ params }: { params: Promise<{ id:
         myStatus={myStatus}
         comments={comments}
         canInteract={!!myMemberId}
+        myMemberId={myMemberId}
       />
     </div>
   );

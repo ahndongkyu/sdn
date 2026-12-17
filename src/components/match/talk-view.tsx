@@ -7,17 +7,23 @@ import { POSITION_COLOR, type Position } from "@/lib/mock";
 import { saveMatchComment, deleteMatchComment, addComment, deleteComment, toggleLike } from "@/lib/actions/comments";
 import type { MatchTalk, TalkComment } from "@/lib/data/comments";
 import { formatDateKo } from "@/lib/format";
+import { toast } from "@/lib/toast";
+
+// 한글 입력 중(조합 중) Enter는 글자 확정용이라 전송하지 않는다.
+const isSubmitKey = (e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !e.nativeEvent.isComposing;
 
 export function TalkView({
   matchId,
   talk,
   isManager,
   canComment,
+  myMemberId,
 }: {
   matchId: string;
   talk: MatchTalk;
   isManager: boolean;
   canComment: boolean;
+  myMemberId: string | null;
 }) {
   const [editing, setEditing] = useState(false);
   const [postText, setPostText] = useState(talk.post?.body ?? "");
@@ -37,11 +43,19 @@ export function TalkView({
   };
   const submitComment = (parentId: string | null, text: string, clear: () => void) => {
     if (!text.trim()) return;
-    start(async () => { await addComment(matchId, text, parentId); clear(); setReplyTo(null); router.refresh(); });
+    start(async () => {
+      const result = await addComment(matchId, text, parentId);
+      if (!result.ok) { toast(result.message); return; }
+      clear(); setReplyTo(null); router.refresh();
+    });
   };
   const removeComment = (id: string) => {
     if (!window.confirm("댓글을 삭제할까요?")) return;
-    start(async () => { await deleteComment(matchId, id); router.refresh(); });
+    start(async () => {
+      const result = await deleteComment(matchId, id);
+      if (!result.ok) toast(result.message);
+      router.refresh();
+    });
   };
 
   return (
@@ -100,7 +114,7 @@ export function TalkView({
             <input
               value={newC}
               onChange={(e) => setNewC(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") submitComment(null, newC, () => setNewC("")); }}
+              onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(null, newC, () => setNewC("")); }}
               placeholder="댓글 달기…"
               className="flex-1 rounded-full border border-line bg-sunken px-4 py-2.5 text-[13px] outline-none"
             />
@@ -114,10 +128,10 @@ export function TalkView({
           <div className="space-y-3.5">
             {talk.comments.map((c) => (
               <div key={c.id}>
-                <CommentItem c={c} matchId={matchId} canComment={canComment} onReply={() => { setReplyTo(replyTo === c.id ? null : c.id); setReplyText(""); }} onDelete={() => removeComment(c.id)} />
+                <CommentItem c={c} matchId={matchId} canComment={canComment} onReply={() => { setReplyTo(replyTo === c.id ? null : c.id); setReplyText(""); }} onDelete={c.authorId === myMemberId ? () => removeComment(c.id) : undefined} />
                 {c.replies.map((r) => (
                   <div key={r.id} className="ml-9 mt-3">
-                    <CommentItem c={r} matchId={matchId} canComment={canComment} reply onDelete={() => removeComment(r.id)} />
+                    <CommentItem c={r} matchId={matchId} canComment={canComment} reply onDelete={r.authorId === myMemberId ? () => removeComment(r.id) : undefined} />
                   </div>
                 ))}
                 {replyTo === c.id && canComment && (
@@ -126,7 +140,7 @@ export function TalkView({
                       autoFocus
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      onKeyDown={(e) => { if (e.key === "Enter") submitComment(c.id, replyText, () => setReplyText("")); }}
+                      onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(c.id, replyText, () => setReplyText("")); }}
                       placeholder={`${c.authorName}에게 답글…`}
                       className="flex-1 rounded-full border border-line bg-sunken px-3.5 py-2 text-[12.5px] outline-none"
                     />
@@ -146,7 +160,7 @@ export function TalkView({
 function CommentItem({
   c, matchId, canComment, reply, onReply, onDelete,
 }: {
-  c: TalkComment; matchId: string; canComment: boolean; reply?: boolean; onReply?: () => void; onDelete: () => void;
+  c: TalkComment; matchId: string; canComment: boolean; reply?: boolean; onReply?: () => void; onDelete?: () => void;
 }) {
   const color = POSITION_COLOR[c.position1 as Position] ?? "#889";
   const size = reply ? "h-6.5 w-6.5 text-[9px]" : "h-[30px] w-[30px] text-[10px]";
@@ -165,7 +179,7 @@ function CommentItem({
           <span>{timeago(c.createdAt)}</span>
           <LikeBtn matchId={matchId} target="comment" targetId={c.id} likes={c.likes} liked={c.likedByMe} disabled={!canComment} small />
           {!reply && canComment && <button onClick={onReply} className="font-bold text-subtle">답글</button>}
-          <button onClick={onDelete} className="font-bold text-faint">삭제</button>
+          {onDelete && <button onClick={onDelete} className="font-bold text-faint">삭제</button>}
         </div>
       </div>
     </div>

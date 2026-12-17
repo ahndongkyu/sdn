@@ -37,22 +37,26 @@ async function getActiveProfileIds(memberIds?: string[]) {
   return { supabase, profileIds: activeProfileIds((data ?? []) as { id: string; members: ProfileMember }[]) };
 }
 
-// 구독 배열에 직접 발송 (크론 등 세션 없는 곳에서 admin 조회 후 사용)
+// 구독 배열에 직접 발송 (크론 등 세션 없는 곳에서 admin 조회 후 사용).
+// 만료된(404·410) 구독의 endpoint를 돌려주므로 호출한 쪽에서 정리한다.
 export async function sendToSubscriptions(
   subs: { endpoint: string; p256dh: string; auth: string }[],
   payload: { title: string; body: string; url?: string },
-) {
-  if (!ensure()) return;
+): Promise<string[]> {
+  if (!ensure()) return [];
   const json = JSON.stringify(payload);
+  const expired: string[] = [];
   await Promise.all(
     subs.map(async (s) => {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, json);
-      } catch {
-        /* 개별 실패 무시 */
+      } catch (e) {
+        const code = (e as { statusCode?: number })?.statusCode;
+        if (code === 404 || code === 410) expired.push(s.endpoint);
       }
     }),
   );
+  return expired;
 }
 
 // 특정 회원들에게 푸시 발송 (운영진 세션 — RLS로 profiles/subscriptions 전체 조회)
