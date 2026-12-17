@@ -15,8 +15,8 @@ import { DraftNotice } from "@/components/match/draft-notice";
 import { LineupPitch } from "./lineup-pitch";
 
 export type { PoolPlayer } from "@/lib/formation-layout";
-const secondary = "min-h-11 rounded-xl border border-line bg-card px-3 py-2 text-sm disabled:opacity-50";
-const primary = "min-h-12 w-full rounded-xl bg-accent px-3 py-3 text-sm font-bold text-white disabled:opacity-50";
+const secondary = "min-h-11 rounded-xl border border-line bg-card px-3 py-2 text-body-sm disabled:opacity-50";
+const primary = "min-h-12 w-full rounded-xl bg-accent px-3 py-3 text-body-sm font-bold text-white disabled:opacity-50";
 
 export function MatchFormation({ matchId, userId, revision: serverRevision, opponent, details, pool: allPool, isManager, initial, selfMatch = false }: {
   matchId: string; userId: string; revision: number; opponent: string; details: string; pool: PoolPlayer[];
@@ -263,20 +263,20 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
       try { sessionStorage.removeItem(storageKey); } catch { setStorageFailed(true); }
       setRecovery(null);
     }} />}
-    {saveError && <div role="alert" className="rounded-xl border border-danger/30 p-3 text-sm text-danger">{saveError}<button type="button" onClick={() => window.location.assign(`/matches/${matchId}`)} className="mt-2 block min-h-11 underline">입력 보관하고 최신 기록 보기</button></div>}
+    {saveError && <div role="alert" className="rounded-xl border border-danger/30 p-3 text-body-sm text-danger">{saveError}<button type="button" onClick={() => window.location.assign(`/matches/${matchId}`)} className="mt-2 block min-h-11 underline">입력 보관하고 최신 기록 보기</button></div>}
     {shareOpen ? <>
       <QuarterTabs value={shareQuarter} onChange={setShareQuarter} />
       <section className="space-y-3 rounded-2xl border border-line bg-card p-3" aria-label={`${shareQuarter}쿼터 공유 미리보기`}>
-        <div><h2 className="break-words font-bold">{selfMatch ? <>SDN 자체전 <span className="text-sm font-normal text-muted">{teamKey}팀</span></> : <>SDN FC <span className="text-sm font-normal text-muted">vs {opponent}</span></>}</h2><p className="mt-1 text-xs text-muted">{details}</p></div>
-        <div className="flex justify-between text-xs"><span>{shareQuarter}쿼터</span><span className="text-muted">{shown.preset}</span></div>
+        <div><h2 className="break-words font-bold">{selfMatch ? <>SDN 자체전 <span className="text-body-sm font-normal text-muted">{teamKey}팀</span></> : <>SDN FC <span className="text-body-sm font-normal text-muted">vs {opponent}</span></>}</h2><p className="mt-1 text-caption text-muted">{details}</p></div>
+        <div className="flex justify-between text-caption"><span>{shareQuarter}쿼터</span><span className="text-muted">{shown.preset}</span></div>
         <LineupPitch lineup={shown} pool={pool} />
-        <p className="border-t border-line pt-3 text-xs text-muted">{shareQuarter}쿼터 · {shown.assignments.length}/11명 배치 · 참석 {pool.length}명</p>
+        <p className="border-t border-line pt-3 text-caption text-muted">{shareQuarter}쿼터 · {shown.assignments.length}/11명 배치 · 참석 {pool.length}명</p>
       </section>
-      <p className="text-xs text-muted">쿼터를 눌러 선수 배치를 하나씩 확인하세요.</p>
-      <div className="rounded-xl bg-tint p-4"><p className="text-sm font-bold">공유할 때는 전체를 한 장으로</p><p className="mt-1 text-xs text-muted">1~4쿼터를 고해상도 2×2 이미지로 만들어요.</p></div>
+      <p className="text-caption text-muted">쿼터를 눌러 선수 배치를 하나씩 확인하세요.</p>
+      <div className="rounded-xl bg-tint p-4"><p className="text-body-sm font-bold">공유할 때는 전체를 한 장으로</p><p className="mt-1 text-caption text-muted">1~4쿼터를 고해상도 2×2 이미지로 만들어요.</p></div>
       <button type="button" onClick={() => void generate()} disabled={busy} className={primary}>{busy ? "처리 중…" : "전체 4쿼터 이미지 만들기"}</button>
       {generated && <section className="space-y-3 rounded-xl border border-line bg-card p-3">
-        <div role="status"><h2 className="text-sm font-bold">공유 이미지 준비 완료</h2><p className="mt-1 text-xs text-muted">2400 × 3200px · PNG · 1~4쿼터 2×2</p></div>
+        <div role="status"><h2 className="text-body-sm font-bold">공유 이미지 준비 완료</h2><p className="mt-1 text-caption text-muted">2400 × 3200px · PNG · 1~4쿼터 2×2</p></div>
         <Image unoptimized src={generated.url} alt="1~4쿼터 라인업을 2×2로 묶은 공유 이미지" width={2400} height={3200} className="h-auto w-full rounded-lg" />
         {canShare && <button type="button" onClick={() => void shareFile()} disabled={busy} className={primary}>이미지 공유하기</button>}
         <a href={generated.url} download={generated.file.name} className={`${secondary} flex w-full items-center justify-center`}>이미지 저장</a>
@@ -333,14 +333,14 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
 
 function QuarterTabs({ value, onChange }: { value: number; onChange: (q: number) => void }) {
   return <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="미리 볼 쿼터">
-    {QUARTERS.map(q => <button type="button" key={q} aria-pressed={value === q} onClick={() => onChange(q)} className={`min-h-11 flex-1 rounded-lg text-sm font-medium ${value === q ? "bg-tint text-accent" : "text-muted"}`}>{q}Q</button>)}
+    {QUARTERS.map(q => <button type="button" key={q} aria-pressed={value === q} onClick={() => onChange(q)} className={`min-h-11 flex-1 rounded-lg text-body-sm font-medium ${value === q ? "bg-tint text-accent" : "text-muted"}`}>{q}Q</button>)}
   </div>;
 }
 
 function QuarterBadge({ count, target, onPitch = false }: { count: number; target: QuarterTarget; onPitch?: boolean }) {
   return <span style={{ background: quarterCountColor(count, target) }} className={onPitch
     ? "absolute -right-3 -top-2 flex h-4 min-w-5 items-center justify-center rounded-full border border-white/90 px-1 text-[9px] font-extrabold leading-none text-white"
-    : "flex h-[18px] min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold leading-none text-white"}>
+    : "flex h-[18px] min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-badge font-extrabold leading-none text-white"}>
     <span aria-hidden>{count}Q</span><span className="sr-only">{count}쿼터 출전</span>
   </span>;
 }
@@ -368,7 +368,7 @@ const AREA_LABEL: Record<PlayerPosition, string> = { GK: "골키퍼", DF: "수�
 
 function PositionBadge({ position }: { position: PlayerPosition }) {
   const color = LINEUP_POSITION_COLORS[position];
-  return <span style={{ backgroundColor: color.background, color: color.foreground, borderColor: color.border }} className="flex h-[18px] min-w-[26px] shrink-0 items-center justify-center rounded-md border px-1 text-[10px] font-extrabold leading-none">
+  return <span style={{ backgroundColor: color.background, color: color.foreground, borderColor: color.border }} className="flex h-[18px] min-w-[26px] shrink-0 items-center justify-center rounded-lg border px-1 text-badge font-extrabold leading-none">
     <span aria-hidden>{position}</span><span className="sr-only">{AREA_LABEL[position]}</span>
   </span>;
 }
@@ -377,8 +377,8 @@ function TeamTabs({ value, onChange, counts, canSplit }: { value: TeamKey | "spl
   const tabs: (TeamKey | "split")[] = canSplit ? ["split", ...TEAMS] : TEAMS;
   return <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="자체전 팀">
     {tabs.map(t => <button type="button" key={t} aria-pressed={value === t} onClick={() => onChange(t)}
-      className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-bold text-muted aria-pressed:bg-tint aria-pressed:text-accent">
-      {t === "split" ? "팀 나누기" : <><TeamDot team={t} />{t}팀 <span className="text-xs font-medium">{counts[t]}명</span></>}
+      className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-body-sm font-bold text-muted aria-pressed:bg-tint aria-pressed:text-accent">
+      {t === "split" ? "팀 나누기" : <><TeamDot team={t} />{t}팀 <span className="text-caption font-medium">{counts[t]}명</span></>}
     </button>)}
   </div>;
 }
@@ -405,16 +405,16 @@ function TeamSplitEditor({ pool, teams, disabled, saveStatus, onChange, onDone }
   }
   return <section className="space-y-3 rounded-2xl border border-line bg-card p-4" aria-labelledby="team-split-title">
     <div className="flex items-center justify-between gap-2">
-      <div><h2 id="team-split-title" className="text-sm font-bold">팀 나누기</h2><p className="mt-1 text-xs text-muted">A <b className="text-fg">{count("A")}</b> · B <b className="text-fg">{count("B")}</b>{unassigned ? ` · 미배정 ${unassigned}` : ""}<span className="ml-2" role="status">{saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : saveStatus === "error" ? "저장 실패" : ""}</span></p></div>
-      <button type="button" disabled={disabled || pool.length < 2} onClick={auto} className="min-h-11 shrink-0 rounded-xl border border-line bg-sunken px-3 text-sm font-bold disabled:opacity-50">자동 나누기</button>
+      <div><h2 id="team-split-title" className="text-body-sm font-bold">팀 나누기</h2><p className="mt-1 text-caption text-muted">A <b className="text-fg">{count("A")}</b> · B <b className="text-fg">{count("B")}</b>{unassigned ? ` · 미배정 ${unassigned}` : ""}<span className="ml-2" role="status">{saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : saveStatus === "error" ? "저장 실패" : ""}</span></p></div>
+      <button type="button" disabled={disabled || pool.length < 2} onClick={auto} className="min-h-11 shrink-0 rounded-xl border border-line bg-sunken px-3 text-body-sm font-bold disabled:opacity-50">자동 나누기</button>
     </div>
-    {pool.length === 0 ? <p className="text-sm text-muted">참석자를 등록하면 팀을 나눌 수 있어요.</p> :
+    {pool.length === 0 ? <p className="text-body-sm text-muted">참석자를 등록하면 팀을 나눌 수 있어요.</p> :
       <ul className="divide-y divide-line">{pool.map(p => <li key={p.id} className="flex items-center gap-2 py-1.5">
         {p.position && <PositionBadge position={p.position} />}
-        <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+        <span className="min-w-0 flex-1 truncate text-body-sm">{p.name}</span>
         <div className="flex shrink-0 gap-1" role="group" aria-label={`${p.name} 팀`}>
           {TEAMS.map(t => <button type="button" key={t} disabled={disabled} aria-pressed={teams[p.id] === t} onClick={() => set(p.id, t)}
-            className={`min-h-10 min-w-12 rounded-lg border text-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-team-b bg-team-b text-white" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
+            className={`min-h-10 min-w-12 rounded-lg border text-body-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-team-b bg-team-b text-white" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
         </div>
       </li>)}</ul>}
     <button type="button" disabled={disabled || count("A") === 0} onClick={onDone} className={primary}>A팀 라인업 짜기 →</button>

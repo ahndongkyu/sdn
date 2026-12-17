@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
 
 export function MatchCode({ children }: { children: ReactNode }) {
-  return <span className="text-[12.5px] font-bold text-subtle">{children}</span>;
+  return <span className="text-body-sm font-bold text-subtle">{children}</span>;
 }

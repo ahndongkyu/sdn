@@ -34,7 +34,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
           <button
             key={tb.label}
             onClick={() => setTab(i)}
-            className={`shrink-0 rounded-[20px] px-3.5 py-1.5 text-xs font-medium ${i === tab ? "bg-accent text-white" : "border border-divider bg-card text-muted"}`}
+            className={`shrink-0 rounded-3xl px-3.5 py-1.5 text-caption font-medium ${i === tab ? "bg-accent text-white" : "border border-divider bg-card text-muted"}`}
           >
             {tb.label}
           </button>
@@ -42,7 +42,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
       </div>
 
       {ranked.length === 0 ? (
-        <div className="rounded-xl border border-divider bg-card soft-card px-4 py-12 text-center text-[13px] text-muted">아직 {t.label} 기록이 없어요.</div>
+        <div className="rounded-xl border border-divider bg-card soft-card px-4 py-12 text-center text-body-sm text-muted">아직 {t.label} 기록이 없어요.</div>
       ) : (
         <>
           {/* 1등 히어로 */}
@@ -50,13 +50,13 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
             <div className="soft-card-lg relative flex items-center gap-3 overflow-hidden rounded-2xl bg-navy p-4 text-white">
               <Disc s={first} size={54} font={15} rank={1} borderClass="border-navy" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1 text-[16px] font-extrabold">
+                <div className="flex items-center gap-1 text-title-3 font-extrabold">
                   <Crown size={14} className="shrink-0 text-[#f5c451]" /> <span className="truncate">{first.name}</span>
                 </div>
-                <div className="mt-0.5 text-[11.5px] text-navy-muted">{first.games}경기 · {first.goals}골 · {first.assists}도움</div>
+                <div className="mt-0.5 text-caption text-navy-muted">{first.games}경기 · {first.goals}골 · {first.assists}도움</div>
               </div>
-              <div className="shrink-0 text-right text-[30px] font-extrabold leading-none tabular-nums">
-                {t.get(first)}<span className="ml-0.5 text-[12px] font-semibold text-navy-muted">{t.unit}</span>
+              <div className="shrink-0 text-right text-display font-extrabold leading-none tabular-nums">
+                {t.get(first)}<span className="ml-0.5 text-caption font-bold text-navy-muted">{t.unit}</span>
               </div>
             </div>
           )}
@@ -69,11 +69,11 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
                   <div key={s.id} className="soft-card flex flex-1 items-center gap-2.5 rounded-xl border border-divider bg-card p-2.5">
                     <Disc s={s} size={38} font={12} rank={i + 2} borderClass="border-card" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[12.5px] font-bold leading-tight">{s.name}</div>
-                      <div className="mt-0.5 text-[10px] text-subtle">{subText(s, isAttend)}</div>
+                      <div className="truncate text-body-sm font-bold leading-tight">{s.name}</div>
+                      <div className="mt-0.5 text-badge text-subtle">{subText(s, isAttend)}</div>
                     </div>
-                    <div className="shrink-0 text-[15px] font-extrabold tabular-nums">
-                      {t.get(s)}<span className="text-[10px] font-semibold text-subtle">{t.unit}</span>
+                    <div className="shrink-0 text-body font-extrabold tabular-nums">
+                      {t.get(s)}<span className="text-badge font-bold text-subtle">{t.unit}</span>
                     </div>
                   </div>
                 ) : (
@@ -87,23 +87,23 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
           {rest.length > 0 && (
             <div>
               <div className="mb-2 mt-1 flex items-center justify-between px-0.5">
-                <span className="text-[12px] font-bold text-muted">전체 랭킹</span>
-                <span className="text-[11px] text-subtle">{ranked.length}명</span>
+                <span className="text-caption font-bold text-muted">전체 랭킹</span>
+                <span className="text-badge text-subtle">{ranked.length}명</span>
               </div>
               <div className="space-y-1.5">
                 {rest.map((s, i) => {
                   const c = POSITION_COLOR[s.position1];
                   return (
                     <div key={s.id} className="relative flex items-center gap-2.5 overflow-hidden rounded-xl border border-divider bg-card px-3 py-2">
-                      <span className="absolute inset-y-0 left-0 rounded-xl" style={{ width: `${(t.get(s) / listMax) * 100}%`, background: c, opacity: 0.1 }} aria-hidden />
-                      <span className="relative w-4 shrink-0 text-center text-[12px] font-extrabold text-subtle tabular-nums">{i + 4}</span>
-                      <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold tracking-tight text-white" style={{ background: c }}>{posText(s)}</span>
+                      <span className="absolute inset-y-0 left-0 rounded-xl bg-sunken" style={{ width: `${(t.get(s) / listMax) * 100}%` }} aria-hidden />
+                      <span className="relative w-4 shrink-0 text-center text-caption font-extrabold text-subtle tabular-nums">{i + 4}</span>
+                      <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-badge font-extrabold tracking-tight text-white" style={{ background: c }}>{posText(s)}</span>
                       <div className="relative min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-medium">{s.name}</div>
-                        <div className="text-[10px] text-subtle">{subText(s, isAttend)}</div>
+                        <div className="truncate text-body-sm font-medium">{s.name}</div>
+                        <div className="text-badge text-subtle">{subText(s, isAttend)}</div>
                       </div>
-                      <span className="relative shrink-0 text-[14px] font-extrabold tabular-nums">
-                        {t.get(s)}<span className="text-[10px] font-semibold text-subtle">{t.unit}</span>
+                      <span className="relative shrink-0 text-body-sm font-extrabold tabular-nums">
+                        {t.get(s)}<span className="text-badge font-bold text-subtle">{t.unit}</span>
                       </span>
                     </div>
                   );

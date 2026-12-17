@@ -20,8 +20,8 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
           <X size={18} />
         </Link>
         <div>
-          <h1 className="text-[17px] font-bold text-fg">공지 수정</h1>
-          <p className="mt-0.5 text-[11px] text-subtle">등록된 공지 내용을 수정하세요</p>
+          <h1 className="text-title-3 font-bold text-fg">공지 수정</h1>
+          <p className="mt-0.5 text-badge text-subtle">등록된 공지 내용을 수정하세요</p>
         </div>
       </div>
 
@@ -29,26 +29,26 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
         <input type="hidden" name="id" value={id} />
 
         <div>
-          <label htmlFor="notice-title" className="mb-2 block text-[12px] font-bold text-muted">제목</label>
+          <label htmlFor="notice-title" className="mb-2 block text-caption font-bold text-muted">제목</label>
           <input
             id="notice-title"
             name="title"
             required
             maxLength={100}
             defaultValue={notice.title}
-            className="w-full rounded-[16px] border border-borderblue bg-card px-4 py-3.5 text-[16px] font-bold text-fg outline-none soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
+            className="w-full rounded-2xl border border-borderblue bg-card px-4 py-3.5 text-title-3 font-bold text-fg outline-none soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-[12px] font-bold text-muted">내용</label>
+          <label className="mb-2 block text-caption font-bold text-muted">내용</label>
           <NoticeEditor initialContent={initialContent} initialCharacters={noticePlainText(notice.content).length} />
         </div>
 
-        <button className="btn-glow flex w-full items-center justify-center gap-2 rounded-[13px] bg-accent py-3.5 text-[14px] font-bold text-white">
+        <button className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-body-sm font-bold text-white">
           <Save size={16} /> 수정 내용 저장
         </button>
-        <p className="text-center text-[10.5px] text-subtle">공지 수정 시 별도의 푸시 알림은 발송되지 않습니다</p>
+        <p className="text-center text-badge text-subtle">공지 수정 시 별도의 푸시 알림은 발송되지 않습니다</p>
       </form>
     </div>
   );

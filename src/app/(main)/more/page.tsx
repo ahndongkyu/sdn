@@ -21,7 +21,7 @@ export default async function MorePage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-medium">더보기</h1>
+      <h1 className="text-title-1 font-bold text-fg">더보기</h1>
 
       {/* 프로필 미니 */}
       <Link
@@ -30,54 +30,54 @@ export default async function MorePage() {
       >
         <Avatar size={46} onDark />
         <div className="relative flex-1">
-          <div className="text-[15px] font-medium text-white">
+          <div className="text-body font-medium text-white">
             {member?.name ?? profile?.kakao_nickname ?? "회원"}
           </div>
-          <div className="text-[11px] text-navy-muted">
+          <div className="text-badge text-navy-muted">
             {member ? `${member.position1} · SDN` : "프로필 미연결"}
           </div>
         </div>
-        {member?.role === "manager" && <span className="rounded-xl bg-accent px-2.5 py-0.5 text-[11px] font-bold text-white">{member.title ?? "운영진"}</span>}
+        {member?.role === "manager" && <span className="rounded-xl bg-accent px-2.5 py-0.5 text-badge font-bold text-white">{member.title ?? "운영진"}</span>}
       </Link>
 
       {/* 일반 메뉴 */}
-      <div className="overflow-hidden rounded-xl border border-divider bg-card soft-card">
-        {member && <Row icon={<User size={19} className="text-blue" />} label="내 프로필" href={`/members/${member.id}`} />}
-        <Row icon={<Users size={19} className="text-blue" />} label="회원 목록" href="/members" right={`${members.length}명`} />
-        <Row icon={<Megaphone size={19} className="text-blue" />} label="공지사항" href="/notices" />
-        <Row icon={<Wallet size={19} className="text-subtle" />} label="회비" disabled badge="준비중" last />
+      <div className="overflow-hidden rounded-2xl border border-line bg-card soft-card">
+        {member && <Row icon={<User size={20} className="text-blue" />} label="내 프로필" href={`/members/${member.id}`} />}
+        <Row icon={<Users size={20} className="text-blue" />} label="회원 목록" href="/members" right={`${members.length}명`} />
+        <Row icon={<Megaphone size={20} className="text-blue" />} label="공지사항" href="/notices" />
+        <Row icon={<Wallet size={20} className="text-subtle" />} label="회비" disabled badge="준비중" last />
       </div>
 
       {/* 운영진 전용 */}
       {isManager && (
         <div>
-          <div className="mb-2 ml-1 text-xs text-subtle">
-            <Shield size={13} className="mr-1 inline align-[-2px]" /> 운영진 전용
+          <div className="mb-2 flex items-center gap-1.5 text-body-sm font-bold text-muted">
+            <Shield size={14} aria-hidden /> 운영진 전용
           </div>
-          <div className="overflow-hidden rounded-xl border border-red/40 bg-card soft-card">
-            <Row icon={<UserCheck size={19} className="text-red" />} label="가입 승인" href="/admin/approvals" right={pendingCount > 0 ? `${pendingCount}명 대기` : undefined} dot={pendingCount > 0} />
-            <Row icon={<CalendarPlus size={19} className="text-red" />} label="매치 관리" href="/matches" />
-            <Row icon={<UserPlus size={19} className="text-red" />} label="회원 관리" href="/admin/members" />
-            <Row icon={<Settings size={19} className="text-red" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last={!isAdmin} />
-            {isAdmin && <Row icon={<Shield size={19} className="text-red" />} label="운영진 관리" href="/admin/managers" last />}
+          <div className="overflow-hidden rounded-2xl border border-line bg-card soft-card">
+            <Row icon={<UserCheck size={20} className="text-red" />} label="가입 승인" href="/admin/approvals" right={pendingCount > 0 ? `${pendingCount}명 대기` : undefined} dot={pendingCount > 0} />
+            <Row icon={<CalendarPlus size={20} className="text-red" />} label="매치 관리" href="/matches" />
+            <Row icon={<UserPlus size={20} className="text-red" />} label="회원 관리" href="/admin/members" />
+            <Row icon={<Settings size={20} className="text-red" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last={!isAdmin} />
+            {isAdmin && <Row icon={<Shield size={20} className="text-red" />} label="운영진 관리" href="/admin/managers" last />}
           </div>
         </div>
       )}
 
       {/* 푸터 */}
-      <div className="overflow-hidden rounded-xl border border-divider bg-card soft-card">
-        <Row icon={<Settings size={19} className="text-muted" />} label="설정" href="/settings" />
+      <div className="overflow-hidden rounded-2xl border border-line bg-card soft-card">
+        <Row icon={<Settings size={20} className="text-muted" />} label="설정" href="/settings" />
         <form action={signOut}>
-          <button type="submit" className="flex w-full items-center gap-3 px-3.5 py-3">
-            <LogOut size={19} className="text-subtle" />
-            <span className="flex-1 text-left text-sm text-subtle">로그아웃</span>
+          <button type="submit" className="flex min-h-12 w-full items-center gap-3 px-4 py-3">
+            <LogOut size={20} className="text-muted" aria-hidden />
+            <span className="flex-1 text-left text-body font-medium text-muted">로그아웃</span>
           </button>
         </form>
       </div>
 
       <footer className="select-none pt-0.5 text-center" aria-label={`앱 버전 ${appVersion}`}>
-        <div className="text-[10px] font-bold tracking-[0.16em] text-faint">SDN FC</div>
-        <div className="mt-0.5 text-[9.5px] tracking-[0.08em] text-subtle">APP VERSION {appVersion}</div>
+        <div className="text-badge font-bold tracking-[0.16em] text-faint">SDN FC</div>
+        <div className="text-badge text-subtle">APP VERSION {appVersion}</div>
       </footer>
     </div>
   );
@@ -96,13 +96,13 @@ function Row({
   last?: boolean;
 }) {
   const content = (
-    <div className={`flex items-center gap-3 px-3.5 py-3 ${last ? "" : "border-b border-divider"}`}>
+    <div className={`flex min-h-12 items-center gap-3 px-4 py-3 ${last ? "" : "border-b border-divider"}`}>
       {icon}
-      <span className={`flex-1 text-sm ${disabled ? "text-subtle" : ""}`}>{label}</span>
-      {right && <span className={`text-xs ${dot ? "text-red" : "text-subtle"}`}>{right}</span>}
+      <span className={`flex-1 text-body font-medium ${disabled ? "text-muted" : "text-fg"}`}>{label}</span>
+      {right && <span className={`text-body-sm ${dot ? "font-bold text-danger" : "text-muted"}`}>{right}</span>}
       {dot && <span className="h-2 w-2 rounded-full bg-pink" />}
       {badge && (
-        <span className="rounded-[10px] border border-line bg-sunken px-2 py-0.5 text-[11px] text-muted">
+        <span className="rounded-xl border border-line bg-sunken px-2 py-0.5 text-badge text-muted">
           {badge}
         </span>
       )}

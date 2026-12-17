@@ -89,35 +89,35 @@ export function RecapMyCard({ me, season }: { me: MyRecap; season: number }) {
   const more = extra(me);
   return (
     <section aria-label="내 시즌 카드" className="space-y-2.5">
-      <div className="relative overflow-hidden rounded-[22px] p-[18px] text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(244,166,192,.45), transparent 45%), linear-gradient(155deg, #2e6bff, #14213d 75%)" }}>
-        {me.number !== null && <span aria-hidden className="pointer-events-none absolute -bottom-5 right-3 text-[96px] font-black leading-none text-white/[.08]">{me.number}</span>}
-        <div className="text-[12px] font-bold text-[#a9c3ff]">SDN FC · {season} SEASON</div>
-        <div className="mt-1.5 text-[24px] font-extrabold">
-          {me.name} <span className="text-[14px] font-semibold text-white/80">{[me.number !== null ? `#${me.number}` : null, me.position2 || me.position1].filter(Boolean).join(" · ")}</span>
+      <div className="relative overflow-hidden rounded-3xl p-[18px] text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(244,166,192,.45), transparent 45%), linear-gradient(155deg, #2e6bff, #14213d 75%)" }}>
+        {me.number !== null && <span aria-hidden className="pointer-events-none absolute -bottom-5 right-3 text-display font-black leading-none text-white/[.08]">{me.number}</span>}
+        <div className="text-caption font-bold text-[#a9c3ff]">SDN FC · {season} SEASON</div>
+        <div className="mt-1.5 text-title-1 font-extrabold">
+          {me.name} <span className="text-body-sm font-bold text-white/80">{[me.number !== null ? `#${me.number}` : null, me.position2 || me.position1].filter(Boolean).join(" · ")}</span>
         </div>
         <div className="relative mt-3.5 grid grid-cols-4 gap-1.5">
           {lines(me).map((c) => (
-            <div key={c.label} className="rounded-xl bg-white/[.12] py-2 text-center text-[18px] font-extrabold tabular-nums">
-              {c.value}<small className="block text-[10px] font-medium text-white/70">{c.label}</small>
+            <div key={c.label} className="rounded-xl bg-white/[.12] py-2 text-center text-title-2 font-extrabold tabular-nums">
+              {c.value}<small className="block text-badge font-medium text-white/70">{c.label}</small>
             </div>
           ))}
         </div>
-        {more && <p className="relative mt-3 text-[12.5px] text-white/85">{more}</p>}
+        {more && <p className="relative mt-3 text-body-sm text-white/85">{more}</p>}
       </div>
 
       {generated ? (
         <div className="flex gap-2">
           {generated.canShare && (
-            <button type="button" onClick={() => void share()} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fee500] text-[13px] font-bold text-[#191919]">
+            <button type="button" onClick={() => void share()} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#fee500] text-body-sm font-bold text-[#191919]">
               <Share2 size={15} aria-hidden /> 공유하기
             </button>
           )}
-          <a href={generated.url} download={generated.file.name} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-[13px] font-bold text-fg">
+          <a href={generated.url} download={generated.file.name} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-body-sm font-bold text-fg">
             <Download size={15} aria-hidden /> 이미지 저장
           </a>
         </div>
       ) : (
-        <button type="button" disabled={busy} onClick={() => void make()} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-[13px] font-bold text-fg disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={() => void make()} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-body-sm font-bold text-fg disabled:opacity-60">
           <ImageIcon size={15} aria-hidden /> {busy ? "만드는 중…" : "카드 이미지로 공유하기"}
         </button>
       )}

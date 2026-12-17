@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getMatch } from "@/lib/data/matches";
 import { getMyProfile } from "@/lib/data/auth";
 import { getMatchTalk } from "@/lib/data/comments";
 import { TalkView } from "@/components/match/talk-view";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default async function MatchCommentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,13 +19,7 @@ export default async function MatchCommentPage({ params }: { params: Promise<{ i
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href={`/matches/${id}`} className="flex items-center gap-2">
-          <ArrowLeft size={20} className="text-muted" />
-          <span className="text-[15px] font-medium">경기 코멘트</span>
-        </Link>
-        <span className="text-[12px] text-subtle">{match.type === "self" ? "자체전" : `vs ${match.opponent}`}{score}</span>
-      </div>
+      <PageHeader back={`/matches/${id}`} title="경기 코멘트" description={`${match.type === "self" ? "자체전" : `vs ${match.opponent}`}${score}`} />
 
       <TalkView matchId={id} talk={talk} isManager={isManager} canComment={!!myMemberId} myMemberId={myMemberId} />
     </div>

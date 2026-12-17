@@ -53,7 +53,7 @@ export function NoticeEditor({ initialContent = "", initialCharacters = 0 }: { i
   }
 
   return (
-    <div className="overflow-hidden rounded-[18px] border border-borderblue bg-card soft-card focus-within:border-accent">
+    <div className="overflow-hidden rounded-2xl border border-borderblue bg-card soft-card focus-within:border-accent">
       <div className="flex items-center gap-1 overflow-x-auto border-b border-divider bg-tint/60 px-2 py-2 no-scrollbar">
         <select
           aria-label="글자 크기"
@@ -63,7 +63,7 @@ export function NoticeEditor({ initialContent = "", initialCharacters = 0 }: { i
             run("formatBlock", event.target.value);
             event.target.value = "p";
           }}
-          className="h-8 shrink-0 rounded-lg border border-borderblue bg-card px-2 text-[11px] font-bold text-fg outline-none"
+          className="h-8 shrink-0 rounded-lg border border-borderblue bg-card px-2 text-badge font-bold text-fg outline-none"
         >
           <option value="p">본문</option>
           <option value="h3">소제목</option>
@@ -95,10 +95,10 @@ export function NoticeEditor({ initialContent = "", initialCharacters = 0 }: { i
         onKeyUp={rememberSelection}
         onMouseUp={rememberSelection}
         onPaste={handlePaste}
-        className="notice-editor min-h-[260px] px-4 py-4 text-[14px] leading-7 text-copy outline-none"
+        className="notice-editor min-h-[260px] px-4 py-4 text-body-sm leading-7 text-copy outline-none"
       />
       <input type="hidden" name="content" value={content} />
-      <div className="flex items-center justify-between border-t border-divider px-3.5 py-2 text-[10.5px] text-subtle">
+      <div className="flex items-center justify-between border-t border-divider px-3.5 py-2 text-badge text-subtle">
         <span>굵기와 제목 크기는 상세 화면에도 그대로 적용됩니다</span>
         <span className="tabular-nums">{characters.toLocaleString()}자</span>
       </div>

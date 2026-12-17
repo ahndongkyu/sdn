@@ -11,15 +11,15 @@ export function OpponentField({ defaultOpponent = "" }: { defaultOpponent?: stri
   const value = unspecified ? UNSPECIFIED_OPPONENT : opponent;
 
   return (
-    <section className="rounded-[18px] border border-borderblue bg-card p-3.5 soft-card">
+    <section className="rounded-2xl border border-borderblue bg-card p-3.5 soft-card">
       <input type="hidden" name="opponent" value={value} />
       <div className="mb-3 flex items-center justify-between">
-        <div className="text-[15px] font-bold text-fg">상대팀</div>
+        <div className="text-body font-bold text-fg">상대팀</div>
         <button
           type="button"
           aria-pressed={unspecified}
           onClick={() => setUnspecified((value) => !value)}
-          className={`rounded-[10px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+          className={`rounded-xl border px-2.5 py-1.5 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
         >
           상대팀 미정
         </button>

@@ -21,19 +21,16 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-medium">경기 일정</h1>
-          <div className="mt-0.5 text-[11px] text-subtle">예정 경기와 지난 결과를 확인하세요</div>
-        </div>
+        <h1 className="text-title-1 font-bold text-fg">경기 일정</h1>
         {isManager && (
-          <Link href="/admin/matches/new" className="flex items-center gap-1 rounded-lg bg-red px-3 py-1.5 text-xs text-white">
-            <Plus size={15} /> 경기 등록
+          <Link href="/admin/matches/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+            <Plus size={16} aria-hidden /> 경기 등록
           </Link>
         )}
       </div>
 
       {matches.length === 0 ? (
-        <div className="rounded-xl border border-divider bg-card soft-card px-4 py-10 text-center text-sm text-muted">아직 등록된 경기가 없어요.</div>
+        <div className="rounded-2xl border border-line bg-card soft-card px-4 py-10 text-center text-body-sm text-muted">아직 등록된 경기가 없어요.</div>
       ) : (
         <MatchList matches={matches} initialYear={initialYear} initialMonth={initialMonth} />
       )}

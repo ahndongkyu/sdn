@@ -2,9 +2,10 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, UserPlus, Pencil, ArrowLeft, Link2, Link2Off } from "lucide-react";
+import { Search, UserPlus, Pencil, Link2, Link2Off } from "lucide-react";
 import { POSITION_BADGE, type Position } from "@/lib/mock";
 import type { AdminMemberRow } from "@/lib/data/members";
+import { PageHeader } from "@/components/ui/page-header";
 
 const CHO = ["ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
 const MERGE: Record<string, string> = { "ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ" };
@@ -67,19 +68,17 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <Link href="/more" className="flex items-center gap-2">
-          <ArrowLeft size={20} className="text-muted" />
-          <h1 className="text-[15px] font-medium">회원 관리 <span className="text-[13px] text-subtle">{members.length}명</span></h1>
-        </Link>
-        <Link href="/admin/members/new" className="flex items-center gap-1 rounded-lg bg-red px-3 py-1.5 text-xs text-white">
-          <UserPlus size={14} /> 회원 등록
-        </Link>
+      <div className="mb-4">
+        <PageHeader back="/more" title={<>회원 관리 <span className="font-medium text-muted">{members.length}</span></>} right={
+          <Link href="/admin/members/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+            <UserPlus size={16} aria-hidden /> 회원 등록
+          </Link>
+        } />
       </div>
 
-      <div className="mb-2.5 flex items-center gap-2 rounded-[10px] border border-line bg-card px-3 py-2.5">
+      <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
         <Search size={15} className="text-subtle" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 검색" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-subtle" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 검색" className="min-w-0 flex-1 bg-transparent text-body-sm outline-none placeholder:text-subtle" />
       </div>
 
       <div className="mb-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
@@ -91,7 +90,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               key={value}
               type="button"
               onClick={() => setPosition(value)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold ${active ? "border-navy bg-navy text-white" : "border-divider bg-card text-muted"}`}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-badge font-bold ${active ? "border-navy bg-navy text-white" : "border-divider bg-card text-muted"}`}
             >
               {label}
             </button>
@@ -107,7 +106,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               key={filter.value}
               type="button"
               onClick={() => setLinkFilter(filter.value)}
-              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${active ? "bg-tint text-accent" : "bg-sunken text-subtle"}`}
+              className={`rounded-lg px-2.5 py-1.5 text-badge font-bold ${active ? "bg-tint text-accent" : "bg-sunken text-subtle"}`}
             >
               {filter.label}
             </button>
@@ -118,21 +117,21 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
       <div className="relative">
         <div ref={listRef} className="no-scrollbar relative max-h-[calc(100dvh-272px)] overflow-y-auto rounded-xl border border-line bg-card pr-4 soft-card">
           {groups.length === 0 ? (
-            <div className="py-10 text-center text-[13px] text-subtle">검색 결과가 없어요.</div>
+            <div className="py-10 text-center text-body-sm text-subtle">검색 결과가 없어요.</div>
           ) : (
             groups.map(([c, list]) => (
               <div key={c}>
-                <div data-cho={c} className="sticky top-0 z-[1] border-b border-divider bg-sunken px-3.5 py-1 text-[11px] font-bold text-subtle">{c}</div>
+                <div data-cho={c} className="sticky top-0 z-[1] border-b border-divider bg-sunken px-3.5 py-1 text-badge font-bold text-subtle">{c}</div>
                 {list.map((m) => {
                   const badge = POSITION_BADGE[m.position1];
                   return (
                     <Link key={m.id} href={`/members/${m.id}/edit`} className="flex items-center gap-2.5 border-b border-divider px-3.5 py-2.5 last:border-b-0">
-                      <span className="shrink-0 rounded-[8px] px-2 py-0.5 text-[11px]" style={{ background: badge.bg, color: badge.fg }}>{m.position1}</span>
-                      <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-medium">
+                      <span className="shrink-0 rounded-lg px-2 py-0.5 text-badge" style={{ background: badge.bg, color: badge.fg }}>{m.position1}</span>
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5 text-body-sm font-medium">
                         <span className="truncate">{m.name}</span>
-                        {m.role === "manager" && <span className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-[9px] font-bold text-white">{m.title ?? "운영진"}</span>}
+                        {m.role === "manager" && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-badge font-bold text-accent-strong">{m.title ?? "운영진"}</span>}
                       </div>
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold ${m.kakaoLinked ? "bg-tint text-accent" : "border border-divider bg-card text-subtle"}`}>
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-badge font-bold ${m.kakaoLinked ? "bg-tint text-accent" : "border border-divider bg-card text-subtle"}`}>
                         {m.kakaoLinked ? <Link2 size={11} /> : <Link2Off size={11} />}
                         {m.kakaoLinked ? "카카오 연결" : "미연결"}
                       </span>
@@ -158,7 +157,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               <span
                 key={k}
                 data-k={k}
-                className="px-1 text-center text-[9.5px] font-semibold leading-[1.4]"
+                className="px-1 text-center text-[9.5px] font-bold leading-[1.4]"
                 style={has ? { color: "#9aa3b1", textShadow: "0 1px 1.5px rgba(20,33,61,.28)" } : { color: "var(--sdn-faint, #d3d8e0)" }}
               >
                 {k}

@@ -101,12 +101,12 @@ export function FormationBoard() {
       {/* 헤더 */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-navy text-[13px] font-medium text-[#5dcaa5]">
+          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-navy text-body-sm font-medium text-[#5dcaa5]">
             SDN
           </div>
           <div>
-            <div className="text-sm font-medium">vs 번개FC</div>
-            <div className="text-[11px] text-subtle">7월 4일 · {preset}</div>
+            <div className="text-body-sm font-medium">vs 번개FC</div>
+            <div className="text-badge text-subtle">7월 4일 · {preset}</div>
           </div>
         </div>
         <button aria-label="이미지로 공유" className="flex h-[34px] w-[34px] items-center justify-center rounded-lg border border-line">
@@ -120,7 +120,7 @@ export function FormationBoard() {
           <button
             key={name}
             onClick={() => applyPreset(name)}
-            className={`shrink-0 rounded-[20px] px-3 py-1.5 text-xs ${
+            className={`shrink-0 rounded-3xl px-3 py-1.5 text-caption ${
               preset === name ? "bg-[#1b5e20] text-white" : "border border-line bg-card text-muted"
             }`}
           >
@@ -140,10 +140,10 @@ export function FormationBoard() {
 
       {/* 벤치 / 저장 */}
       <div className="flex gap-2">
-        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[13px]">
+        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-body-sm">
           <Users size={16} /> 벤치 ({benchIds.length})
         </button>
-        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-[13px]">
+        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-body-sm">
           <Save size={16} /> 저장
         </button>
       </div>
@@ -159,12 +159,12 @@ function ChipVisual({ id }: { id: string }) {
   return (
     <>
       <div
-        className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-[13px] font-medium text-white shadow-md"
+        className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-body-sm font-medium text-white shadow-md"
         style={{ background: color }}
       >
         {num}
       </div>
-      <span className="mt-0.5 text-[10px] text-white" style={{ textShadow: "0 1px 2px #000" }}>
+      <span className="mt-0.5 text-badge text-white" style={{ textShadow: "0 1px 2px #000" }}>
         {m.name}
       </span>
     </>

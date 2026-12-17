@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   AlarmClock,
-  ArrowLeft,
+  
   Bell,
   Calendar,
   CalendarPlus,
@@ -15,6 +15,7 @@ import {
 import { getNotifications, type Notif } from "@/lib/data/notifications";
 import type { NotificationKind } from "@/lib/notification-events";
 import { NotifSeen } from "@/components/layout/notif-seen";
+import { PageHeader } from "@/components/ui/page-header";
 
 function dateInSeoul(value: Date | string) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -47,16 +48,10 @@ export default async function NotificationsPage() {
   return (
     <div className="space-y-5">
       <NotifSeen />
-      <div className="flex items-baseline gap-2">
-        <Link href="/" className="flex items-center gap-2" aria-label="홈으로 돌아가기">
-          <ArrowLeft size={20} className="text-muted" />
-          <h1 className="text-lg font-medium">알림</h1>
-        </Link>
-        <span className="text-[11px] text-subtle">최근 7일</span>
-      </div>
+      <PageHeader back="/" title="알림" right={<span className="text-caption text-muted">최근 7일</span>} />
 
       {notifs.length === 0 ? (
-        <div className="rounded-xl border border-divider bg-card px-4 py-12 text-center text-[13px] text-muted soft-card">
+        <div className="rounded-xl border border-divider bg-card px-4 py-12 text-center text-body-sm text-muted soft-card">
           <Bell size={22} className="mx-auto mb-2 text-faint" />
           최근 7일 동안 새 알림이 없어요.
         </div>
@@ -64,7 +59,7 @@ export default async function NotificationsPage() {
         <div className="space-y-6">
           {todayNotifs.length > 0 && <NotificationGroup label="오늘" notifications={todayNotifs} />}
           {weekNotifs.length > 0 && <NotificationGroup label="이번 주" notifications={weekNotifs} />}
-          <div className="flex items-center justify-center gap-1.5 py-2 text-[11px] text-subtle">
+          <div className="flex items-center justify-center gap-1.5 py-2 text-badge text-subtle">
             <AlarmClock size={13} /> 최근 7일 동안의 알림만 표시됩니다
           </div>
         </div>
@@ -77,8 +72,8 @@ function NotificationGroup({ label, notifications }: { label: string; notificati
   return (
     <section>
       <div className="mb-2 flex items-center gap-1.5 px-0.5">
-        <h2 className="text-[13.5px] font-bold text-fg">{label}</h2>
-        <span className="text-[11px] text-subtle">{notifications.length}개</span>
+        <h2 className="text-body-sm font-bold text-fg">{label}</h2>
+        <span className="text-badge text-subtle">{notifications.length}개</span>
       </div>
       <div className="border-t border-divider">
         {notifications.map((notification) => (
@@ -86,10 +81,10 @@ function NotificationGroup({ label, notifications }: { label: string; notificati
             <NotificationIcon kind={notification.kind} />
             <span className="min-w-0">
               <span className="flex min-w-0 items-baseline gap-2">
-                <strong className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-fg">{notification.title}</strong>
-                <time className="shrink-0 text-[10.5px] text-subtle">{timeAgo(notification.at)}</time>
+                <strong className="min-w-0 flex-1 truncate text-body-sm font-bold text-fg">{notification.title}</strong>
+                <time className="shrink-0 text-badge text-subtle">{timeAgo(notification.at)}</time>
               </span>
-              <span className="mt-1 block truncate text-[12px] text-muted">{notification.body}</span>
+              <span className="mt-1 block truncate text-caption text-muted">{notification.body}</span>
             </span>
             <ChevronRight size={15} className="text-faint" />
           </Link>

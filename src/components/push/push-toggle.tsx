@@ -85,8 +85,8 @@ export function PushToggle() {
     <div className="flex items-center gap-3 px-3.5 py-3">
       <Bell size={19} className="text-blue" />
       <div className="flex-1">
-        <div className="text-sm">푸시 알림</div>
-        <div className="text-[11px] text-subtle">
+        <div className="text-body-sm">푸시 알림</div>
+        <div className="text-badge text-subtle">
           {iosNeedsInstall
             ? "아이폰은 '홈 화면에 추가' 후 앱에서 켜주세요"
             : !isClient

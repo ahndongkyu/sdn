@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getMatch, getMatchAttendances } from "@/lib/data/matches";
 import { getMembers } from "@/lib/data/members";
 import { getMyProfile } from "@/lib/data/auth";
 import { getAttendComments } from "@/lib/data/attend";
 import { formatDateKo } from "@/lib/format";
 import { AttendPollView } from "@/components/match/attend-poll-view";
+import { PageHeader } from "@/components/ui/page-header";
 
 type Status = "going" | "notGoing" | "undecided";
 type Person = { name: string; position1: string };
@@ -55,12 +54,7 @@ export default async function AttendPollPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Link href="/" className="flex items-center gap-2">
-          <ArrowLeft size={20} className="text-muted" />
-          <span className="text-[15px] font-medium">참석 투표</span>
-        </Link>
-      </div>
+      <PageHeader back="/" title="참석 투표" />
 
       <AttendPollView
         matchId={id}

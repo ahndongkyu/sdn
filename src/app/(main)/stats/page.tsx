@@ -15,11 +15,11 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-medium">기록</h1>
+        <h1 className="text-title-1 font-bold text-fg">기록</h1>
         <SeasonSelector seasons={seasonList()} current={season} />
       </div>
 
-      <Link href={`/stats/recap?season=${season}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold soft-card">
+      <Link href={`/stats/recap?season=${season}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 text-body-sm font-bold soft-card">
         <Trophy size={16} className="text-accent" aria-hidden /> <span className="flex-1">{season} 시즌 결산 · 내 시즌 카드</span> <ChevronRight size={16} className="text-subtle" aria-hidden />
       </Link>
 
@@ -27,10 +27,10 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="득점·도움 기준">
           {([[false, "정규 매치"], [true, "자체전 포함"]] as const).map(([value, label]) => (
             <Link key={label} href={`/stats?season=${season}${value ? "&scope=all" : ""}`} aria-current={withSelf === value ? "true" : undefined} replace scroll={false}
-              className={`flex min-h-9 items-center rounded-lg px-3 text-xs font-bold ${withSelf === value ? "bg-tint text-accent" : "text-muted"}`}>{label}</Link>
+              className={`flex min-h-9 items-center rounded-lg px-3 text-caption font-bold ${withSelf === value ? "bg-tint text-accent" : "text-muted"}`}>{label}</Link>
           ))}
         </div>
-        <span className="text-[11px] text-subtle">출석은 자체전 포함</span>
+        <span className="text-badge text-subtle">출석은 자체전 포함</span>
       </div>}
 
       <RankingList stats={stats} />

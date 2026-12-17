@@ -37,18 +37,18 @@ export function SignupForm({
       <input type="hidden" name="position2" value={details.length ? p2 : ""} />
 
       <div>
-        <div className="mb-1.5 text-[11.5px] font-semibold text-navy-muted">이름</div>
+        <div className="mb-1.5 text-caption font-bold text-navy-muted">이름</div>
         <input
           name="name"
           required
           defaultValue={defaultName}
           placeholder="예: 홍길동"
-          className="w-full rounded-[10px] border border-navy-soft bg-white/10 px-3 py-2.5 text-[14px] text-white placeholder:text-navy-muted"
+          className="w-full rounded-xl border border-navy-soft bg-white/10 px-3 py-2.5 text-body-sm text-white placeholder:text-navy-muted"
         />
       </div>
 
       <div>
-        <div className="mb-1.5 text-[11.5px] font-semibold text-navy-muted">주 포지션</div>
+        <div className="mb-1.5 text-caption font-bold text-navy-muted">주 포지션</div>
         <div className="flex gap-1.5">
           {MAIN.map((m) => {
             const on = p1 === m;
@@ -57,7 +57,7 @@ export function SignupForm({
                 type="button"
                 key={m}
                 onClick={() => { setP1(m); setP2(""); }}
-                className="flex-1 rounded-lg border py-2 text-[12.5px] font-bold"
+                className="flex-1 rounded-lg border py-2 text-body-sm font-bold"
                 style={on ? { background: POSITION_COLOR[m], borderColor: "transparent", color: "#fff" } : { borderColor: "#33406a", background: "rgba(255,255,255,.05)", color: "#9fb0d0" }}
               >
                 {m}
@@ -69,7 +69,7 @@ export function SignupForm({
 
       {details.length > 0 && (
         <div>
-          <div className="mb-1.5 text-[11.5px] font-semibold text-navy-muted">상세 포지션 <span className="text-navy-soft">(선택)</span></div>
+          <div className="mb-1.5 text-caption font-bold text-navy-muted">상세 포지션 <span className="text-navy-soft">(선택)</span></div>
           <div className="flex flex-wrap gap-1.5">
             {details.map(([v, l]) => {
               const on = p2 === v;
@@ -78,7 +78,7 @@ export function SignupForm({
                   type="button"
                   key={v}
                   onClick={() => setP2(on ? "" : v)}
-                  className={`rounded-full border px-3 py-1.5 text-[12px] font-medium ${on ? "border-transparent bg-[#2e6bff] text-white" : "border-navy-soft bg-white/5 text-navy-muted"}`}
+                  className={`rounded-full border px-3 py-1.5 text-caption font-medium ${on ? "border-transparent bg-[#2e6bff] text-white" : "border-navy-soft bg-white/5 text-navy-muted"}`}
                 >
                   {v} · {l}
                 </button>
@@ -89,14 +89,14 @@ export function SignupForm({
       )}
 
       <div>
-        <div className="mb-1.5 text-[11.5px] font-semibold text-navy-muted">유니폼별 등번호 <span className="text-navy-soft">(선택)</span></div>
+        <div className="mb-1.5 text-caption font-bold text-navy-muted">유니폼별 등번호 <span className="text-navy-soft">(선택)</span></div>
         <div className="flex gap-2">
           <NumberField uniform="빨검" color="#dc2f3c" name="num_red" defaultValue={defaultNumRed} />
           <NumberField uniform="파랑" color="#1e4fd6" name="num_blue" defaultValue={defaultNumBlue} />
         </div>
       </div>
 
-      <button className="mt-1 w-full rounded-[11px] bg-red py-3 text-[14px] font-bold text-white">
+      <button className="mt-1 w-full rounded-xl bg-red py-3 text-body-sm font-bold text-white">
         {submitted ? "수정하기" : "가입 신청하기"}
       </button>
     </form>
@@ -105,16 +105,16 @@ export function SignupForm({
 
 function NumberField({ uniform, color, name, defaultValue }: { uniform: string; color: string; name: string; defaultValue: string }) {
   return (
-    <div className="flex flex-1 items-center gap-2 rounded-[10px] border border-navy-soft bg-white/[0.06] px-2.5 py-2">
+    <div className="flex flex-1 items-center gap-2 rounded-xl border border-navy-soft bg-white/[0.06] px-2.5 py-2">
       <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: color }} />
-      <span className="shrink-0 text-[12px] text-navy-muted">{uniform}</span>
+      <span className="shrink-0 text-caption text-navy-muted">{uniform}</span>
       <input
         name={name}
         type="number"
         inputMode="numeric"
         defaultValue={defaultValue}
         placeholder="번호"
-        className="w-full min-w-0 border-none bg-transparent py-0.5 text-right text-[14px] text-white placeholder:text-navy-soft outline-none"
+        className="w-full min-w-0 border-none bg-transparent py-0.5 text-right text-body-sm text-white placeholder:text-navy-soft outline-none"
       />
     </div>
   );

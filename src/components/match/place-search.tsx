@@ -80,7 +80,7 @@ export function PlaceSearch({
   }
 
   return (
-    <div className={variant === "section" ? "rounded-[18px] border border-borderblue bg-card p-3.5 soft-card" : "space-y-2"}>
+    <div className={variant === "section" ? "rounded-2xl border border-borderblue bg-card p-3.5 soft-card" : "space-y-2"}>
       <input type="hidden" name="place" value={unspecified ? "" : place} />
       <input type="hidden" name="place_address" value={unspecified ? "" : address} />
       <input type="hidden" name="place_lat" value={unspecified ? "" : coords?.lat ?? ""} />
@@ -88,13 +88,13 @@ export function PlaceSearch({
 
       {variant === "section" && (
         <div className="mb-3 flex items-center justify-between">
-          <div className="text-[15px] font-bold text-fg">장소</div>
+          <div className="text-body font-bold text-fg">장소</div>
           {allowUnspecified && (
             <button
               type="button"
               aria-pressed={unspecified}
               onClick={() => setUnspecified((value) => !value)}
-              className={`rounded-[10px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+              className={`rounded-xl border px-2.5 py-1.5 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
             >
               장소 미정
             </button>
@@ -104,7 +104,7 @@ export function PlaceSearch({
 
       {!unspecified && (
         <div className={variant === "section" ? "space-y-3" : "space-y-2"}>
-          {variant === "section" && <label className="block text-[11.5px] font-semibold text-muted">장소명</label>}
+          {variant === "section" && <label className="block text-caption font-bold text-muted">장소명</label>}
           <input
             value={place}
             onChange={(e) => setPlace(e.target.value)}
@@ -112,22 +112,22 @@ export function PlaceSearch({
             className="input"
           />
 
-          {variant === "section" && <label className="block pt-0.5 text-[11.5px] font-semibold text-muted">주소</label>}
+          {variant === "section" && <label className="block pt-0.5 text-caption font-bold text-muted">주소</label>}
           <button
             type="button"
             onClick={search}
-            className={`flex w-full items-center justify-between rounded-[12px] border px-3 py-2 text-left text-[13px] ${variant === "section" ? "border-borderblue bg-card" : "border-line bg-card justify-center gap-1.5 text-accent"}`}
+            className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-body-sm ${variant === "section" ? "border-borderblue bg-card" : "border-line bg-card justify-center gap-1.5 text-accent"}`}
           >
             <span className={address ? "truncate text-fg" : "text-subtle"}>{address || (variant === "section" ? "주소를 검색하세요" : "주소 찾기")}</span>
-            <span className="ml-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-borderblue bg-sunken text-accent"><Search size={15} /></span>
+            <span className="ml-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-borderblue bg-sunken text-accent"><Search size={15} /></span>
           </button>
 
           {address && (
-            <div className="rounded-lg bg-tint px-3 py-2 text-[12px]">
+            <div className="rounded-lg bg-tint px-3 py-2 text-caption">
               <div className="flex items-start gap-1 text-fg">
                 <MapPin size={13} className="mt-0.5 shrink-0 text-accent" /> {address}
               </div>
-              <div className="mt-1 text-[11px]">
+              <div className="mt-1 text-badge">
                 {geo === "loading" ? (
                   <span className="text-subtle">좌표 확인 중…</span>
                 ) : geo === "done" ? (
@@ -138,11 +138,11 @@ export function PlaceSearch({
               </div>
             </div>
           )}
-          {variant === "section" && <p className="pt-0.5 text-[11px] text-subtle">주소를 선택하면 지도 위치가 자동으로 설정돼요.</p>}
+          {variant === "section" && <p className="pt-0.5 text-badge text-subtle">주소를 선택하면 지도 위치가 자동으로 설정돼요.</p>}
         </div>
       )}
 
-      {unspecified && variant === "section" && <p className="text-[12px] text-subtle">장소는 추후에 입력할 수 있어요.</p>}
+      {unspecified && variant === "section" && <p className="text-caption text-subtle">장소는 추후에 입력할 수 있어요.</p>}
     </div>
   );
 }

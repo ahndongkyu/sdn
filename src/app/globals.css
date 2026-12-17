@@ -251,10 +251,15 @@ body {
   border: 1px solid var(--sdn-border);
   background: var(--sdn-surface);
   padding: 0.625rem 0.75rem;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--sdn-ink);
 }
 .input:focus { outline: none; border-color: var(--sdn-blue); }
+
+/* 터치 기기에서 입력 글자가 16px보다 작으면 iOS가 화면을 확대한다. 유틸리티(레이어)보다 우선 적용. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+}
 
 /* iOS Safari의 date/time 컨트롤은 고유 최소 폭·높이를 가져서 좁은 카드에서 넘칠 수 있다. */
 .schedule-native-input {
