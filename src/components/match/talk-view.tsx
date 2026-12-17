@@ -198,7 +198,7 @@ function LikeBtn({
     <button
       disabled={disabled}
       onClick={() => { const n = !on; setOn(n); setCount((c) => c + (n ? 1 : -1)); start(() => toggleLike(matchId, target, targetId)); }}
-      className={`flex items-center gap-1 font-bold disabled:opacity-50 ${small ? "text-badge" : "text-body-sm"} ${on ? "text-[#e8305a]" : small ? "text-subtle" : "text-muted"}`}
+      className={`flex items-center gap-1 font-bold disabled:opacity-50 ${small ? "text-badge" : "text-body-sm"} ${on ? "text-danger" : small ? "text-subtle" : "text-muted"}`}
     >
       <Heart size={small ? 12 : 15} fill={on ? "currentColor" : "none"} /> {count}
     </button>

@@ -31,7 +31,7 @@ export default async function PendingPage() {
 
         {claimed && (
           <div className="relative mb-4 flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] py-2 text-caption text-navy-muted">
-            {rejected ? <X size={14} className="text-danger" /> : <Check size={14} className="text-[#5dcaa5]" />}
+            {rejected ? <X size={14} className="text-danger" /> : <Check size={14} className="text-win" />}
             <span>
               <b className="text-white">{claimed}</b> 님 신청이 {rejected ? "거절됐어요 · 정보를 수정해 다시 신청할 수 있어요" : "승인 대기 중"}
             </span>

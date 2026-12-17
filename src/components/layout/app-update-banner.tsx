@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable no-restricted-syntax -- 업데이트 배너는 남색 바탕 전용 민트 색을 쓴다 */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";

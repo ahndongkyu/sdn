@@ -78,7 +78,7 @@ export function SignupForm({
                   type="button"
                   key={v}
                   onClick={() => setP2(on ? "" : v)}
-                  className={`rounded-full border px-3 py-1.5 text-caption font-medium ${on ? "border-transparent bg-[#2e6bff] text-white" : "border-navy-soft bg-white/5 text-navy-muted"}`}
+                  className={`rounded-full border px-3 py-1.5 text-caption font-medium ${on ? "border-transparent bg-accent text-white" : "border-navy-soft bg-white/5 text-navy-muted"}`}
                 >
                   {v} · {l}
                 </button>

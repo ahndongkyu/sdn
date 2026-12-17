@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable no-restricted-syntax -- 공유 이미지용 카드라 전용 색·굵기를 쓴다 */
 
 import { useEffect, useRef, useState } from "react";
 import { Share2, Download, ImageIcon } from "lucide-react";

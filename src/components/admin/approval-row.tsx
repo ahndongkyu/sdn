@@ -140,7 +140,7 @@ export function ApprovalRow({
 
       {connectedMatches.length > 0 && (
         <div className="mb-2 flex items-start gap-1.5 rounded-lg border border-warn/30 bg-warn/10 px-2.5 py-2 text-badge leading-relaxed text-muted">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-[#a5641a]" />
+          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
           <span><b className="text-fg">{connectedMatches.map((m) => `${m.name} (${m.position1})`).join(", ")}</b> 회원은 이미 다른 카카오 계정과 연결돼 있어요. 같은 사람이라면 기존 계정 여부를 먼저 확인하세요.</span>
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable no-restricted-syntax -- 카카오 브랜드 색(#fee500)은 카카오 가이드대로 고정 */
 
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";

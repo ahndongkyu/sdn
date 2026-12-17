@@ -131,7 +131,7 @@ export function PlaceSearch({
                 {geo === "loading" ? (
                   <span className="text-subtle">좌표 확인 중…</span>
                 ) : geo === "done" ? (
-                  <span className="text-[#0f6e56]"><Check size={11} className="mr-0.5 inline align-[-1px]" />날씨 위치 설정됨</span>
+                  <span className="text-win"><Check size={11} className="mr-0.5 inline align-[-1px]" />날씨 위치 설정됨</span>
                 ) : geo === "fail" ? (
                   <span className="text-subtle">좌표를 못 찾았어요 (날씨는 서울 기준)</span>
                 ) : null}

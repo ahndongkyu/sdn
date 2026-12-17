@@ -51,7 +51,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
               <Disc s={first} size={54} font={15} rank={1} borderClass="border-navy" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1 text-title-3 font-extrabold">
-                  <Crown size={14} className="shrink-0 text-[#f5c451]" /> <span className="truncate">{first.name}</span>
+                  <Crown size={14} className="shrink-0" style={{ color: "#f5c451" }} aria-hidden /> <span className="truncate">{first.name}</span>
                 </div>
                 <div className="mt-0.5 text-caption text-navy-muted">{first.games}경기 · {first.goals}골 · {first.assists}도움</div>
               </div>

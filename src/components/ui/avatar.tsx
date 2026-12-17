@@ -10,7 +10,7 @@ export function Avatar({ size = 34, onDark = false, guest = false }: { size?: nu
         className="inline-flex shrink-0 items-center justify-center rounded-full border border-dashed"
         style={{ width: size, height: size, background: "#faeeda", borderColor: "#e0b877" }}
       >
-        <UserPlus size={Math.round(size * 0.52)} className="text-[#a06a10]" strokeWidth={2} />
+        <UserPlus size={Math.round(size * 0.52)} className="text-warn" strokeWidth={2} />
       </span>
     );
   }

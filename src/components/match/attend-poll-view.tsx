@@ -88,7 +88,7 @@ export function AttendPollView({
     <div className="space-y-4">
       {/* 투표 카드 */}
       <div className="rounded-2xl border border-line bg-card p-4 soft-card">
-        <div className="mb-3 flex items-center gap-1.5 rounded-lg bg-[#fff8ee] px-2.5 py-1.5 text-badge font-medium text-[#a5793a]" style={{ border: "1px solid #f0dcae" }}>
+        <div className="mb-3 flex items-center gap-1.5 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-caption font-medium text-warn">
           <Clock size={12} /> 경기 시작 전까지 투표할 수 있어요
         </div>
         <div className="mb-3.5">
