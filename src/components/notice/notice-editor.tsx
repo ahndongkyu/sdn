@@ -95,7 +95,7 @@ export function NoticeEditor({ initialContent = "", initialCharacters = 0 }: { i
         onKeyUp={rememberSelection}
         onMouseUp={rememberSelection}
         onPaste={handlePaste}
-        className="notice-editor min-h-[260px] px-4 py-4 text-[14px] leading-7 text-body outline-none"
+        className="notice-editor min-h-[260px] px-4 py-4 text-[14px] leading-7 text-copy outline-none"
       />
       <input type="hidden" name="content" value={content} />
       <div className="flex items-center justify-between border-t border-divider px-3.5 py-2 text-[10.5px] text-subtle">

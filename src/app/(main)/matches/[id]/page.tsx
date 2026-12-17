@@ -139,7 +139,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             <span className="text-[15px] text-subtle">VS</span>
           )}
           <div className="text-center">
-            <div className={`mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] text-[11px] font-bold ${isSelf ? "bg-[#f08a24] text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
+            <div className={`mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] text-[11px] font-bold ${isSelf ? "bg-team-b text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
             <div className="text-[12px] font-bold text-muted">{isSelf ? "B팀" : match.opponent}</div>
           </div>
         </div>
@@ -229,7 +229,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
               참석 관리
             </Link>
           ) : (
-            <div className="text-xs text-subtle"><span className="text-[#1d9e75]">참석 {counts.going}</span> · 불참 {counts.notGoing} · 미정 {counts.undecided}</div>
+            <div className="text-xs text-subtle"><span className="text-win">참석 {counts.going}</span> · 불참 {counts.notGoing} · 미정 {counts.undecided}</div>
           )}
         </div>
         {going.length === 0 && guests.length === 0 ? (
@@ -252,16 +252,16 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
 function result(f: number | null, a: number | null) {
   if (f === null || a === null) return { label: "", color: "#9fb2e0" };
-  if (f > a) return { label: "승리", color: "#1d9e75" };
-  if (f < a) return { label: "패배", color: "#dc2f3c" };
-  return { label: "무승부", color: "#888780" };
+  if (f > a) return { label: "승리", color: "var(--sdn-win)" };
+  if (f < a) return { label: "패배", color: "var(--sdn-danger)" };
+  return { label: "무승부", color: "var(--sdn-draw)" };
 }
 
 function selfResult(f: number | null, a: number | null) {
   if (f === null || a === null) return { label: "", color: "#9fb2e0" };
-  if (f > a) return { label: "A팀 승", color: "#2e6bff" };
-  if (f < a) return { label: "B팀 승", color: "#f08a24" };
-  return { label: "무승부", color: "#888780" };
+  if (f > a) return { label: "A팀 승", color: "var(--sdn-team-a)" };
+  if (f < a) return { label: "B팀 승", color: "var(--sdn-team-b)" };
+  return { label: "무승부", color: "var(--sdn-draw)" };
 }
 
 function WorkflowRow({ number, title, description, href, action }: { number: string; title: string; description: string; href: string; action: string }) {

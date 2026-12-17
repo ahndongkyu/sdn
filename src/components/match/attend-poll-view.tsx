@@ -13,9 +13,10 @@ type Status = "going" | "notGoing" | "undecided";
 type Person = { name: string; position1: string };
 
 const OPTS: { v: Status; label: string; color: string }[] = [
-  { v: "going", label: "참석", color: "#1d9e75" },
-  { v: "notGoing", label: "불참", color: "#dc2f3c" },
-  { v: "undecided", label: "미정", color: "#9a9a92" },
+  // 순서는 홈·경기 상세와 같게: 참석 · 미정 · 불참
+  { v: "going", label: "참석", color: "var(--sdn-win)" },
+  { v: "undecided", label: "미정", color: "var(--sdn-draw)" },
+  { v: "notGoing", label: "불참", color: "var(--sdn-danger)" },
 ];
 
 export function AttendPollView({
@@ -162,7 +163,7 @@ export function AttendPollView({
             placeholder="댓글을 남겨보세요…"
             className="min-w-0 flex-1 bg-transparent px-3 text-[13px] outline-none"
           />
-          <button onClick={submit} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d9e75] text-white"><Send size={15} /></button>
+          <button onClick={submit} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-win text-white"><Send size={15} /></button>
         </div>
       )}
 

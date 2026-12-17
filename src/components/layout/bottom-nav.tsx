@@ -23,8 +23,8 @@ export function BottomNav() {
           return (
             <li key={href}>
               <Link href={href} className="flex flex-col items-center gap-1 px-3 py-1.5" aria-current={active ? "page" : undefined}>
-                <Icon size={22} className={active ? "text-accent" : "text-faint"} strokeWidth={active ? 2.4 : 2} />
-                <span className={`text-[10px] ${active ? "font-bold text-accent" : "text-faint"}`}>{label}</span>
+                <Icon size={22} className={active ? "text-accent" : "text-muted"} strokeWidth={active ? 2.4 : 2} />
+                <span className={`text-badge ${active ? "font-bold text-accent" : "font-medium text-muted"}`}>{label}</span>
               </Link>
             </li>
           );

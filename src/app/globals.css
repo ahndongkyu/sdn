@@ -20,11 +20,16 @@
   --sdn-blue-tint-tx: #2e6bff;
 
   --sdn-pink: #f4a6c0;
-  --sdn-danger: #e5484d;
+  --sdn-danger: #dc2f3c;
 
-  --sdn-fw-tx: #1e4fcc; --sdn-fw-bg: #e6edff;
-  --sdn-mf-tx: #14213d; --sdn-mf-bg: #e4e8f0;
-  --sdn-df-tx: #6b7280; --sdn-df-bg: #eef1f6;
+  /* 결과·투표 한 벌: 승리=참석(초록) · 패배=불참(빨강=danger) · 무승부=미정(회색).
+     진한 색은 흰 글자용(명암 4.5↑), soft+tx는 배지용 */
+  --sdn-win: #16875f; --sdn-win-soft: #e3f4ee; --sdn-win-tx: #12795a;
+  --sdn-lose-soft: #fdecec; --sdn-lose-tx: #c62f38;
+  --sdn-draw: #6b7280; --sdn-draw-soft: #eef0f4; --sdn-draw-tx: #4b5262;
+  --sdn-warn: #e8912b;
+  /* 자체전 팀 */
+  --sdn-team-a: #2e6bff; --sdn-team-b: #c2410c;
 
   --sdn-hero-grad: linear-gradient(158deg, #1e2f55 0%, #14213d 62%, #0f1830 100%);
   --sdn-hero-glow: radial-gradient(circle, rgba(46, 107, 255, 0.5), transparent 70%);
@@ -62,9 +67,9 @@
   --toast-fg: #ffffff;
 
   /* 참석 투표 색 (라이트) */
-  --vote-going: #1d9e75;
-  --vote-draw: #888780;
-  --vote-lose: #dc2f3c;
+  --vote-going: var(--sdn-win);
+  --vote-draw: var(--sdn-draw);
+  --vote-lose: var(--sdn-danger);
 }
 
 /* ===== 다크 (TURN 5) — next-themes .dark ===== */
@@ -89,9 +94,11 @@
   --sdn-pink: #f4a6c0;
   --sdn-danger: #f0666b;
 
-  --sdn-fw-tx: #6c9bff; --sdn-fw-bg: rgba(76, 130, 255, 0.16);
-  --sdn-mf-tx: #eaf0fa; --sdn-mf-bg: rgba(255, 255, 255, 0.08);
-  --sdn-df-tx: #8b93a7; --sdn-df-bg: rgba(255, 255, 255, 0.06);
+  --sdn-win: #2f9e8b; --sdn-win-soft: rgba(47, 158, 139, 0.16); --sdn-win-tx: #5cc4b0;
+  --sdn-lose-soft: rgba(240, 102, 107, 0.16); --sdn-lose-tx: #f3898d;
+  --sdn-draw: #8b93a7; --sdn-draw-soft: rgba(255, 255, 255, 0.08); --sdn-draw-tx: #b4bccb;
+  --sdn-warn: #f0a24a;
+  --sdn-team-a: #4c82ff; --sdn-team-b: #e07a3c;
 
   --sdn-hero-grad: linear-gradient(158deg, #1e2b48 0%, #141e34 62%, #0f1830 100%);
   --sdn-hero-glow: radial-gradient(circle, rgba(76, 130, 255, 0.4), transparent 70%);
@@ -128,9 +135,9 @@
   --toast-fg: #131a2b;
 
   /* 참석 투표 색 (다크 — 틸그린/슬레이트/소프트로즈, 남색 팔레트와 조화) */
-  --vote-going: #2f9e8b;
-  --vote-draw: #2a3450;
-  --vote-lose: #d95d63;
+  --vote-going: var(--sdn-win);
+  --vote-draw: #2a3450; /* 다크: 선택된 미정 버튼 배경 */
+  --vote-lose: var(--sdn-danger);
 }
 
 /* ===== Tailwind 토큰 매핑 (유틸 클래스가 위 변수 참조 → 다크 자동 전환) ===== */
@@ -146,7 +153,7 @@
   --color-pink: var(--sdn-pink);
   --color-danger: var(--sdn-danger);
   --color-fg: var(--sdn-navy);
-  --color-body: var(--sdn-text);
+  --color-copy: var(--sdn-text);
   --color-muted: var(--sdn-muted);
   --color-subtle: var(--sdn-muted-2);
   --color-faint: var(--sdn-faint);
@@ -156,18 +163,20 @@
   --color-onpanel: var(--sdn-on-hero);
   --color-onpanelmuted: var(--sdn-on-hero-sub);
 
-  /* 포지션 태그 (디자이너: FW 블루 / MF 네이비 / DF 뉴트럴) */
-  --color-fw: var(--sdn-fw-tx);
-  --color-mf: var(--sdn-mf-tx);
-  --color-df: var(--sdn-df-tx);
-  /* 피치 칩 색 (기능 구분 — 고정) */
-  --color-pos-gk: #ef9f27;
-  --color-pos-df: #3a7bd5;
-  --color-pos-mf: #639922;
-  --color-pos-fw: #d85a30;
-  --color-win: #1d9e75;
-  --color-draw: #888780;
+  /* 포지션 색은 src/lib/position-colors.ts 한 곳에서 정의 (캔버스 이미지에도 쓰여 TS가 원본) */
+  /* 결과·투표 */
+  --color-win: var(--sdn-win);
+  --color-win-soft: var(--sdn-win-soft);
+  --color-win-tx: var(--sdn-win-tx);
   --color-lose: var(--sdn-danger);
+  --color-lose-soft: var(--sdn-lose-soft);
+  --color-lose-tx: var(--sdn-lose-tx);
+  --color-draw: var(--sdn-draw);
+  --color-draw-soft: var(--sdn-draw-soft);
+  --color-draw-tx: var(--sdn-draw-tx);
+  --color-warn: var(--sdn-warn);
+  --color-team-a: var(--sdn-team-a);
+  --color-team-b: var(--sdn-team-b);
 
   /* 구 토큰 호환 (마이그레이션 중) — 남색 패널은 전용 --sdn-panel 사용(헤딩 텍스트용 --sdn-navy와 분리) */
   --color-navy: var(--sdn-panel);
@@ -183,6 +192,40 @@
   --color-surface-2: var(--sdn-surface);
 
   --font-sans: var(--font-sans-kr);
+}
+
+/* ===== 디자인 기준 (글자 8단계 · 모서리 5단계 · 여백 4px 단위) =====
+   글자: 아래 8단계만 쓴다. 굵기는 font-normal/medium/bold/extrabold(숫자 전용)를 따로 붙인다.
+     display 32   큰 숫자(승률·스코어)          title-1 22  탭 페이지 제목
+     title-2 18   뒤로가기 화면 제목            title-3 16  카드·섹션 제목
+     body 15      이름·상대팀·버튼 (목록 첫 줄)  body-sm 13  장소·날짜·설명 (둘째 줄)
+     caption 12   라벨·메타                     badge 11    배지·칩·하단 탭 (최소 크기)
+   모서리: rounded-lg 8 칩 · rounded-xl 12 버튼·입력·작은 칸 · rounded-2xl 16 카드 · rounded-3xl 20 큰 카드·시트 · rounded-full
+   여백: 1·2·3·4·5·6·8 단계(4px 단위)만. 1.5(6px)는 아이콘-글자 사이 전용.
+     화면 좌우 16 · 카드 사이 12 · 묶음 사이 24 · 카드 안 16(큰 카드 20) · 목록 줄 py-3 px-4 · 버튼 높이 44(주요 48)
+   색: 파랑(accent)은 누르는 것·선택된 것에만. 결과·투표는 win/lose/draw, 자체전은 team-a/team-b. */
+@theme {
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-title-1: 1.375rem;
+  --text-title-1--line-height: 1.875rem;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-2: 1.125rem;
+  --text-title-2--line-height: 1.625rem;
+  --text-title-2--letter-spacing: -0.01em;
+  --text-title-3: 1rem;
+  --text-title-3--line-height: 1.5rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.375rem;
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-badge: 0.6875rem;
+  --text-badge--line-height: 0.875rem;
+
+  --radius-3xl: 1.25rem;
 }
 
 html { height: 100%; }

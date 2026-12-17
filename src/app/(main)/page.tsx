@@ -275,7 +275,7 @@ async function WeatherCard({ date, time, lat, lng, region }: { date: string; tim
 }
 
 function WeatherIcon({ code, hour }: { code: number; hour: number }) {
-  const className = "text-pos-gk";
+  const className = "text-warn";
   if (code >= 95) return <CloudLightning size={36} className={className} />;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain size={36} className={className} />;
   if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return <Snowflake size={34} className={className} />;
@@ -309,11 +309,11 @@ function LastBadge({ f, a, self }: { f: number | null; a: number | null; self?: 
   if (self) {
     if (f === null || a === null) return null;
     const label = f > a ? "A팀 승" : f < a ? "B팀 승" : "무승부";
-    return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: f === a ? "var(--sdn-muted)" : f > a ? "var(--sdn-blue)" : "#f08a24" }}>{label}</span>;
+    return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: f === a ? "var(--sdn-draw)" : f > a ? "var(--sdn-team-a)" : "var(--sdn-team-b)" }}>{label}</span>;
   }
   const win = f !== null && a !== null && f > a;
   const draw = f === a;
   const label = win ? "승리" : draw ? "무승부" : "패배";
-  const bg = win ? "var(--sdn-blue)" : draw ? "var(--sdn-muted)" : "var(--sdn-danger)";
+  const bg = win ? "var(--sdn-win)" : draw ? "var(--sdn-draw)" : "var(--sdn-danger)";
   return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: bg }}>{label}</span>;
 }

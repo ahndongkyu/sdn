@@ -1,10 +1,7 @@
-// 편집 화면과 공유 이미지에 같은 포지션 색상을 사용한다.
-export const LINEUP_POSITION_COLORS = {
-  GK: { background: "#f8dca0", foreground: "#70490c", border: "#c69a45" },
-  DF: { background: "#c4dcf5", foreground: "#244f7e", border: "#7c9fc3" },
-  MF: { background: "#c6e4d6", foreground: "#265a44", border: "#78ac92" },
-  FW: { background: "#f2ccd9", foreground: "#79354f", border: "#bf8b9d" },
-} as const;
+import { LINEUP_POSITION_COLORS } from "./position-colors";
+
+// 편집 화면과 공유 이미지에 같은 포지션 색상을 사용한다. (정의는 position-colors.ts)
+export { LINEUP_POSITION_COLORS };
 
 // 구장 자리(LB, CDM 등)가 속한 포지션 구역
 export function slotArea(label: string): keyof typeof LINEUP_POSITION_COLORS {

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { submitClaimName } from "@/lib/actions/approvals";
+import { POSITION_COLOR } from "@/lib/position-colors";
 
 const MAIN = ["FW", "MF", "DF", "GK"] as const;
-const MAIN_COLOR: Record<string, string> = { FW: "#e8568a", MF: "#1d9e75", DF: "#2e6bff", GK: "#e8912b" };
 const DETAIL: Record<string, [string, string][]> = {
   FW: [["WF", "윙어"], ["CF", "중앙 공격수"]],
   MF: [["CAM", "공격형 MF"], ["CM", "중앙 MF"], ["CDM", "수비형 MF"]],
@@ -58,7 +58,7 @@ export function SignupForm({
                 key={m}
                 onClick={() => { setP1(m); setP2(""); }}
                 className="flex-1 rounded-lg border py-2 text-[12.5px] font-bold"
-                style={on ? { background: MAIN_COLOR[m], borderColor: "transparent", color: "#fff" } : { borderColor: "#33406a", background: "rgba(255,255,255,.05)", color: "#9fb0d0" }}
+                style={on ? { background: POSITION_COLOR[m], borderColor: "transparent", color: "#fff" } : { borderColor: "#33406a", background: "rgba(255,255,255,.05)", color: "#9fb0d0" }}
               >
                 {m}
               </button>
