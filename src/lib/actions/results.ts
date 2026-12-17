@@ -14,6 +14,8 @@ export type GoalInput = {
   assist_guest_id: string | null;
   is_own_goal: boolean;
   assist_pending: boolean;
+  /** 자체전: 어느 팀 골인지 (정규 매치는 null) */
+  team: "A" | "B" | null;
 };
 
 export async function saveMatchRecord(

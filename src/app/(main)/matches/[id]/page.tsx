@@ -4,7 +4,7 @@ import { ArrowLeft, Play, Shirt, Pencil, Calendar, MapPin, MessageCircle, Chevro
 import { getCancelReasonLabel, getMatch, getMatches, getMatchAttendances, getMatchGoals, getMyAttendance, isPast } from "@/lib/data/matches";
 import { getMatchTalkCount } from "@/lib/data/comments";
 import { getMembers } from "@/lib/data/members";
-import { readLineup } from "@/lib/formation-layout";
+import { readFormation } from "@/lib/formation-layout";
 import { getFormation } from "@/lib/data/formations";
 import { getGuests } from "@/lib/data/guests";
 import { getMyProfile } from "@/lib/data/auth";
@@ -48,15 +48,18 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
     notGoing: attendances.filter((a) => a.status === "notGoing").length,
     undecided: attendances.filter((a) => a.status === "undecided").length,
   };
-  const r = result(match.score_for, match.score_against);
+  const isSelf = match.type === "self";
+  const r = isSelf ? selfResult(match.score_for, match.score_against) : result(match.score_for, match.score_against);
 
-  // 득점 집계: 득점자별 골 수 + 도움(중복 제거) · 자책골은 별도
-  const scorerMap = new Map<string, { name: string; count: number; assists: string[] }>();
+  // 득점 집계: 득점자별 골 수 + 도움(중복 제거) · 자책골은 별도. 자체전은 팀별로 나눈다.
+  const scorerMap = new Map<string, { name: string; count: number; assists: string[]; team: "A" | "B" | null }>();
   for (const g of goals) {
     if (g.is_own_goal) continue;
-    const key = g.scorer_guest_id ? `guest:${g.scorer_guest_id}` : g.scorer_id ?? "?";
-    const name = nameOf.get(key) ?? "득점";
-    const e = scorerMap.get(key) ?? { name, count: 0, assists: [] };
+    const team = isSelf ? g.team ?? "A" : null;
+    const player = g.scorer_guest_id ? `guest:${g.scorer_guest_id}` : g.scorer_id ?? "?";
+    const key = `${team ?? ""}:${player}`;
+    const name = nameOf.get(player) ?? "득점";
+    const e = scorerMap.get(key) ?? { name, count: 0, assists: [], team };
     e.count += 1;
     if (g.assist_id || g.assist_guest_id) {
       const an = nameOf.get(g.assist_guest_id ? `guest:${g.assist_guest_id}` : g.assist_id!);
@@ -66,19 +69,27 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   }
   const scorers = [...scorerMap.values()].sort((a, b) => b.count - a.count);
   const ownGoals = goals.filter((g) => g.is_own_goal).length;
+  const scoreGroups = isSelf
+    ? (["A", "B"] as const).map((team) => ({ team: `${team}팀`, scorers: scorers.filter((s) => s.team === team), own: goals.filter((g) => g.is_own_goal && (g.team ?? "A") === team).length }))
+    : [{ team: "", scorers, own: ownGoals }];
 
   const hasResult = match.score_for !== null;
   const participantCount = going.length + guests.length;
-  const lineup = readLineup(formation, [
+  const self = match.type === "self";
+  const board = readFormation(formation, [
     ...going.filter(a => a.members).map(a => ({ id: a.members!.id, name: a.members!.name, number: null })),
     ...guests.map(g => ({ id: `guest:${g.id}`, name: g.name, number: null })),
-  ]);
-  const hasFormation = [lineup.base, ...Object.values(lineup.overrides)].some(q => q.assignments.length > 0);
-  const formationHint = `기본 ${lineup.base.assignments.length}/11명 · 별도 ${Object.keys(lineup.overrides).length}쿼터`;
+  ], self);
+  const lineup = board.A;
+  const hasFormation = [board.A, ...(self ? [board.B] : [])].some(d => [d.base, ...Object.values(d.overrides)].some(q => q.assignments.length > 0));
+  const formationHint = self
+    ? `A팀 ${board.A.base.assignments.length}/11 · B팀 ${board.B.base.assignments.length}/11명`
+    : `기본 ${lineup.base.assignments.length}/11명 · 별도 ${Object.keys(lineup.overrides).length}쿼터`;
   const recordedGoals = goals.filter((g) => g.is_own_goal || g.scorer_id || g.scorer_guest_id).length;
-  const missingGoals = Math.max(0, (match.score_for ?? 0) - recordedGoals);
+  const expectedGoals = (match.score_for ?? 0) + (isSelf ? match.score_against ?? 0 : 0);
+  const missingGoals = Math.max(0, expectedGoals - recordedGoals);
   const pendingAssists = goals.filter((g) => !g.is_own_goal && g.assist_pending).length;
-  const excessGoals = Math.max(0, goals.length - (match.score_for ?? 0));
+  const excessGoals = Math.max(0, goals.length - expectedGoals);
   const recordHint = !hasResult ? "점수 · 득점자 · 도움" : excessGoals ? `득점 기록 ${excessGoals}골 초과 · 확인 필요` : missingGoals ? `득점자 ${missingGoals}골 미입력 · 이어서 작성` : pendingAssists ? `도움 ${pendingAssists}건 확인 필요` : "경기 기록 저장됨";
   const nextAction = past || hasResult
     ? { href: `/admin/matches/${id}/result`, label: hasResult ? "경기 기록 이어서 확인 →" : "경기 기록 입력하기 →" }
@@ -119,8 +130,8 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
         <div className="flex items-center justify-center gap-4">
           <div className="text-center">
-            <div className="brand-logo mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] text-[11px] font-bold">SDN</div>
-            <div className="text-[12px] font-bold text-fg">SDN</div>
+            <div className="brand-logo mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] text-[11px] font-bold">{isSelf ? "A" : "SDN"}</div>
+            <div className="text-[12px] font-bold text-fg">{isSelf ? "A팀" : "SDN"}</div>
           </div>
           {past && match.score_for !== null ? (
             <div className="text-[30px] font-extrabold leading-none tracking-[1px] text-fg tabular-nums">{match.score_for} : {match.score_against}</div>
@@ -128,8 +139,8 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             <span className="text-[15px] text-subtle">VS</span>
           )}
           <div className="text-center">
-            <div className="mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] bg-sunken text-[11px] font-bold text-muted">{match.opponent.slice(0, 2)}</div>
-            <div className="text-[12px] font-bold text-muted">{match.opponent}</div>
+            <div className={`mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-[13px] text-[11px] font-bold ${isSelf ? "bg-[#f08a24] text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
+            <div className="text-[12px] font-bold text-muted">{isSelf ? "B팀" : match.opponent}</div>
           </div>
         </div>
 
@@ -141,8 +152,10 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
         {cancelled && <div className="mt-3 border-t border-divider pt-3 text-center text-[12px] font-bold text-danger">{getCancelReasonLabel(match.cancel_reason)}</div>}
 
         {!cancelled && past && (scorers.length > 0 || ownGoals > 0) && (
-          <div className="mt-3 flex flex-col items-center gap-2 border-t border-divider pt-3.5">
-            {scorers.map((s, i) => (
+          <div className={`mt-3 border-t border-divider pt-3.5 ${isSelf ? "grid grid-cols-2 gap-3" : ""}`}>
+            {scoreGroups.map((group) => <div key={group.team} className="flex flex-col items-center gap-2">
+            {group.team && <div className="text-[11px] font-bold text-subtle">{group.team}</div>}
+            {group.scorers.map((s, i) => (
               <div key={i} className="text-center">
                 <span className="text-sm font-medium text-fg">{s.name}</span>{" "}
                 <span className="text-[13px] align-[-1px]">{"⚽".repeat(s.count)}</span>
@@ -151,12 +164,13 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
                 )}
               </div>
             ))}
-            {ownGoals > 0 && (
+            {group.own > 0 && (
               <div className="text-center">
                 <span className="text-sm text-muted">자책골</span>{" "}
-                <span className="text-[13px] align-[-1px]">{"⚽".repeat(ownGoals)}</span>
+                <span className="text-[13px] align-[-1px]">{"⚽".repeat(group.own)}</span>
               </div>
             )}
+            </div>)}
           </div>
         )}
       </section>
@@ -240,6 +254,13 @@ function result(f: number | null, a: number | null) {
   if (f === null || a === null) return { label: "", color: "#9fb2e0" };
   if (f > a) return { label: "승리", color: "#1d9e75" };
   if (f < a) return { label: "패배", color: "#dc2f3c" };
+  return { label: "무승부", color: "#888780" };
+}
+
+function selfResult(f: number | null, a: number | null) {
+  if (f === null || a === null) return { label: "", color: "#9fb2e0" };
+  if (f > a) return { label: "A팀 승", color: "#2e6bff" };
+  if (f < a) return { label: "B팀 승", color: "#f08a24" };
   return { label: "무승부", color: "#888780" };
 }
 

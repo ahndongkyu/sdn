@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 
-export type FormationLayout = Record<
-  string,
-  { preset: string; assignments: { slot: number; memberId: string }[] }
->;
+export type LineupJson = { preset: string; assignments: { slot: number; memberId: string }[] };
+/** 자체전 팀 구성 (layout의 "teams" 키) */
+export type TeamsJson = { A: string[]; B: string[] };
+/** 키: base · 1~4 · override:1~4 (A팀/정규 매치), 자체전 B팀은 같은 키에 "B:" 접두사, 팀 구성은 "teams" */
+export type FormationLayout = Record<string, LineupJson | TeamsJson>;
 
 export async function getFormation(matchId: string): Promise<FormationLayout | null> {
   const supabase = await createClient();

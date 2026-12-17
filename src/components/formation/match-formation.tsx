@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, Share2, SlidersHorizontal, X } from "lucide-react";
 import { publishFormation, saveFormation } from "@/lib/actions/formations";
 import type { FormationLayout } from "@/lib/data/formations";
-import { effectiveLineup, PRESETS, QUARTERS, quarterCounts, quarterTarget, readLineup, serializeLineup, updateLineup, type LineupDraft, type PlayerPosition, type PoolPlayer, type QuarterLineup, type QuarterTarget } from "@/lib/formation-layout";
+import { autoSplit, effectiveLineup, PRESETS, QUARTERS, quarterCounts, quarterTarget, readFormation, serializeFormation, teamPool, TEAMS, updateLineup, withTeams, type Formation, type LineupDraft, type PlayerPosition, type PoolPlayer, type QuarterLineup, type QuarterTarget, type TeamKey } from "@/lib/formation-layout";
 import { LINEUP_POSITION_COLORS, quarterCountColor, slotArea } from "@/lib/lineup-colors";
 import { createLineupImage } from "@/lib/lineup-image";
 import { toast } from "@/lib/toast";
@@ -18,18 +18,20 @@ export type { PoolPlayer } from "@/lib/formation-layout";
 const secondary = "min-h-11 rounded-xl border border-line bg-card px-3 py-2 text-sm disabled:opacity-50";
 const primary = "min-h-12 w-full rounded-xl bg-accent px-3 py-3 text-sm font-bold text-white disabled:opacity-50";
 
-export function MatchFormation({ matchId, userId, revision: serverRevision, opponent, details, pool, isManager, initial }: {
+export function MatchFormation({ matchId, userId, revision: serverRevision, opponent, details, pool: allPool, isManager, initial, selfMatch = false }: {
   matchId: string; userId: string; revision: number; opponent: string; details: string; pool: PoolPlayer[];
   isManager: boolean; initial: FormationLayout | null;
+  /** 자체전: A팀/B팀으로 나눠 각각 라인업을 짠다 */
+  selfMatch?: boolean;
 }) {
   const router = useRouter();
-  const storageKey = `formation:${userId}:${matchId}:v1`;
-  const [recovery, setRecovery] = useState<{ draft: LineupDraft; revision: number } | null>(null);
+  const storageKey = `formation:${userId}:${matchId}:v2`;
+  const [recovery, setRecovery] = useState<{ formation: Formation; revision: number } | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const [saveError, setSaveError] = useState("");
   const serverRevisionRef = useRef(serverRevision);
-  const storeDraft = useCallback((draft: LineupDraft) => {
-    try { sessionStorage.setItem(storageKey, JSON.stringify({ draft, revision: serverRevisionRef.current })); }
+  const storeDraft = useCallback((formation: Formation) => {
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ formation, revision: serverRevisionRef.current })); }
     catch { setStorageFailed(true); }
   }, [storageKey]);
   useEffect(() => {
@@ -40,13 +42,18 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
         const raw = sessionStorage.getItem(storageKey);
         if (raw) {
           const saved = JSON.parse(raw);
-          if (saved.draft?.base && saved.draft?.overrides && Number.isInteger(saved.revision)) setRecovery(saved);
+          if (saved.formation?.A?.base && saved.formation?.B?.base && saved.formation?.teams && Number.isInteger(saved.revision)) setRecovery(saved);
         }
       } catch { setStorageFailed(true); }
     });
     return () => { active = false; };
   }, [storageKey, isManager]);
-  const [draft, setDraft] = useState(() => readLineup(initial, pool));
+  const [formation, setFormation] = useState(() => readFormation(initial, allPool, selfMatch));
+  // 자체전: "split" = 팀 나누기 화면. 팀이 아직 없으면 운영진은 팀 나누기부터 시작한다.
+  const [team, setTeam] = useState<TeamKey | "split">(() => selfMatch && isManager && Object.keys(formation.teams).length === 0 ? "split" : "A");
+  const teamKey: TeamKey = team === "split" ? "A" : team;
+  const pool = teamPool(formation, allPool, teamKey, selfMatch);
+  const draft = formation[teamKey];
   const [quarter, setQuarter] = useState<number | "base">(isManager ? "base" : 1);
   const [expanded, setExpanded] = useState(false);
   // 탭 배치: 대기 선수 또는 구장 자리를 먼저 고르고, 다음 탭으로 넣기·교체·자리 바꾸기
@@ -58,7 +65,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   const [generated, setGenerated] = useState<{ url: string; file: File } | null>(null);
   const [canShare, setCanShare] = useState(false);
   const [fewestFirst, setFewestFirst] = useState(true);
-  const draftRef = useRef(draft);
+  const formationRef = useRef(formation);
   const dirtyRef = useRef(false);
   const revisionRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -92,18 +99,18 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     ].filter(group => group.key === "fit" || group.items.length)
     : [{ key: "all", title: "", items: benchSorted }];
 
-  const persist = useCallback((snapshot: LineupDraft, revision: number) => {
+  const persist = useCallback((snapshot: Formation, revision: number) => {
     setSaveStatus("saving");
     const job = queueRef.current.catch(() => false).then(async () => {
       let ok = false;
       try {
-        const result = await saveFormation(matchId, serializeLineup(snapshot), serverRevisionRef.current);
+        const result = await saveFormation(matchId, serializeFormation(snapshot, selfMatch), serverRevisionRef.current);
         ok = result.ok;
         if (result.ok) {
           serverRevisionRef.current = result.revision;
           if (revision === revisionRef.current) {
             try { sessionStorage.removeItem(storageKey); } catch { setStorageFailed(true); }
-          } else storeDraft(draftRef.current);
+          } else storeDraft(formationRef.current);
           setSaveError("");
         } else setSaveError(result.message);
       } catch { setSaveError("연결을 확인하고 다시 저장해 주세요. 입력은 임시 보관되어 있어요."); }
@@ -115,13 +122,13 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     });
     queueRef.current = job;
     return job;
-  }, [matchId, storageKey, storeDraft]);
+  }, [matchId, storageKey, storeDraft, selfMatch]);
 
   const flush = useCallback(async () => {
     if (!isManager) return true;
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
     if (!dirtyRef.current) return queueRef.current;
-    return persist(draftRef.current, revisionRef.current);
+    return persist(formationRef.current, revisionRef.current);
   }, [isManager, persist]);
 
   useEffect(() => {
@@ -138,9 +145,10 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     };
   }, [flush]);
 
-  function change(next: LineupDraft, restoring = false) {
+  function change(nextDraft: LineupDraft) { commit({ ...formationRef.current, [teamKey]: nextDraft }); }
+  function commit(next: Formation, restoring = false) {
     if (!isManager || busy || (recovery && !restoring)) return;
-    setDraft(next); draftRef.current = next;
+    setFormation(next); formationRef.current = next;
     storeDraft(next);
     dirtyRef.current = true;
     const revision = ++revisionRef.current;
@@ -154,7 +162,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     }, 600);
   }
 
-  function edit(next: QuarterLineup) { change(updateLineup(draftRef.current, quarter, next)); }
+  function edit(next: QuarterLineup) { change(updateLineup(formationRef.current[teamKey], quarter, next)); }
   function memberAt(slot: number) { return lineup.assignments.find(a => a.slot === slot)?.memberId; }
   function arrange(next: { slot: number; memberId: string }[]) {
     edit({ ...lineup, assignments: next.sort((a, b) => a.slot - b.slot) });
@@ -208,8 +216,8 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     setBusy(true);
     try {
       if (!(await flush())) { toast("라인업 저장 후 다시 시도해 주세요."); return; }
-      const blob = await createLineupImage(draftRef.current, pool, opponent, details);
-      const file = new File([blob], `SDN_라인업_${opponent.replace(/[\\/:*?"<>|]/g, "_")}_전체.png`, { type: "image/png" });
+      const blob = await createLineupImage(formationRef.current[teamKey], pool, title, details);
+      const file = new File([blob], `SDN_라인업_${(selfMatch ? `자체전_${teamKey}팀` : opponent).replace(/[\\/:*?"<>|]/g, "_")}_전체.png`, { type: "image/png" });
       const url = URL.createObjectURL(blob);
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
       urlRef.current = url;
@@ -234,6 +242,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     finally { setBusy(false); }
   }
   const shown = effectiveLineup(draft, shareQuarter);
+  const title = selfMatch ? `SDN 자체전 · ${teamKey}팀` : `SDN FC vs ${opponent}`;
 
   return <div ref={topRef} className="lineup-surface space-y-4">
     <div className="flex items-center justify-between">
@@ -243,8 +252,8 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     {isManager && <DraftNotice available={Boolean(recovery)} storageFailed={storageFailed} restore={() => {
       if (!recovery) return;
       serverRevisionRef.current = recovery.revision;
-      const restored = readLineup(serializeLineup(recovery.draft), pool);
-      setRecovery(null); change(restored, true);
+      const restored = readFormation(serializeFormation(recovery.formation, selfMatch), allPool, selfMatch);
+      setRecovery(null); commit(restored, true);
     }} discard={() => {
       try { sessionStorage.removeItem(storageKey); } catch { setStorageFailed(true); }
       setRecovery(null);
@@ -254,7 +263,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
       <div className="flex items-center justify-between"><h1 className="text-base font-bold">라인업 공유 미리보기</h1><button type="button" aria-label="공유 미리보기 닫기" disabled={busy} onClick={() => setSharing(false)} className="flex size-11 items-center justify-center"><X size={20} /></button></div>
       <QuarterTabs value={shareQuarter} onChange={setShareQuarter} />
       <section className="space-y-3 rounded-2xl border border-line bg-card p-3" aria-label={`${shareQuarter}쿼터 공유 미리보기`}>
-        <div><h2 className="break-words font-bold">SDN FC <span className="text-sm font-normal text-muted">vs {opponent}</span></h2><p className="mt-1 text-xs text-muted">{details}</p></div>
+        <div><h2 className="break-words font-bold">{selfMatch ? <>SDN 자체전 <span className="text-sm font-normal text-muted">{teamKey}팀</span></> : <>SDN FC <span className="text-sm font-normal text-muted">vs {opponent}</span></>}</h2><p className="mt-1 text-xs text-muted">{details}</p></div>
         <div className="flex justify-between text-xs"><span>{shareQuarter}쿼터</span><span className="text-muted">{shown.preset}</span></div>
         <LineupPitch lineup={shown} pool={pool} />
         <p className="border-t border-line pt-3 text-xs text-muted">{shareQuarter}쿼터 · {shown.assignments.length}/11명 배치 · 참석 {pool.length}명</p>
@@ -272,7 +281,11 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
       <button type="button" disabled={busy} onClick={() => setSharing(false)} className={`${secondary} w-full`}>{isManager ? "라인업 편집으로 돌아가기" : "라인업으로 돌아가기"}</button>
     </> : <>
       {isManager && <MatchWorkflow current={2} />}
-      <div><h1 className="text-xl font-bold">{isManager ? "오늘 뛸 자리를 정해요" : "오늘의 라인업"}</h1><p className="mt-1 text-xs text-muted">vs {opponent} · 참석 {pool.length}명</p></div>
+      <div><h1 className="text-xl font-bold">{isManager ? "오늘 뛸 자리를 정해요" : "오늘의 라인업"}</h1><p className="mt-1 text-xs text-muted">{selfMatch ? `자체전 · 참석 ${allPool.length}명` : `vs ${opponent} · 참석 ${pool.length}명`}</p></div>
+      {selfMatch && <TeamTabs value={team} onChange={next => { setTeam(next); setPicked(null); }} counts={{ A: teamPool(formation, allPool, "A", true).length, B: teamPool(formation, allPool, "B", true).length }} canSplit={isManager} />}
+      {team === "split" ? <TeamSplitEditor pool={allPool} teams={formation.teams} disabled={busy || Boolean(recovery)} saveStatus={saveStatus}
+        onChange={teams => commit(withTeams(formationRef.current, teams, allPool))} onDone={() => { setTeam("A"); requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" })); }} />
+      : <>
       {isManager && pool.length > 0 && <div className="flex items-center gap-3 rounded-xl bg-tint px-3 py-2.5">
         <p className="min-w-0 flex-1 text-xs">출전 쿼터 평균 <b className="text-accent">{average.toFixed(1)}</b> · 권장 <b className="text-accent">{target.low === target.high ? target.low : `${target.low}~${target.high}`}</b>쿼터<small className="mt-0.5 block text-[11px] text-muted">1~4쿼터 배치를 합산해요</small></p>
         <span className={`shrink-0 text-xs font-bold ${![...counts.values()].some(Boolean) ? "text-muted" : shortCount ? "text-danger" : "text-accent"}`}>{counts.size && ![...counts.values()].some(Boolean) ? "배치 전" : shortCount ? `${shortCount}명 부족` : "고르게 배치됨"}</span>
@@ -309,6 +322,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
         </div>}
       </section>}
       <button type="button" disabled={Boolean(recovery)} onClick={() => { setShareQuarter(quarter === "base" ? 1 : quarter); setSharing(true); }} className={`${primary} flex items-center justify-center gap-2`}><Share2 size={17} />라인업 공유하기</button>
+      </>}
       {isManager && <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/result`)} className="min-h-11 w-full text-sm text-accent">경기 끝났나요? 결과 입력 →</button>}
     </>}
   </div>;
@@ -353,4 +367,52 @@ function PositionBadge({ position }: { position: PlayerPosition }) {
   return <span style={{ backgroundColor: color.background, color: color.foreground, borderColor: color.border }} className="flex h-[18px] min-w-[26px] shrink-0 items-center justify-center rounded-md border px-1 text-[10px] font-extrabold leading-none">
     <span aria-hidden>{position}</span><span className="sr-only">{AREA_LABEL[position]}</span>
   </span>;
+}
+
+function TeamTabs({ value, onChange, counts, canSplit }: { value: TeamKey | "split"; onChange: (team: TeamKey | "split") => void; counts: Record<TeamKey, number>; canSplit: boolean }) {
+  const tabs: (TeamKey | "split")[] = canSplit ? ["split", ...TEAMS] : TEAMS;
+  return <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="자체전 팀">
+    {tabs.map(t => <button type="button" key={t} aria-pressed={value === t} onClick={() => onChange(t)}
+      className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg text-sm font-bold text-muted aria-pressed:bg-tint aria-pressed:text-accent">
+      {t === "split" ? "팀 나누기" : <><TeamDot team={t} />{t}팀 <span className="text-xs font-medium">{counts[t]}명</span></>}
+    </button>)}
+  </div>;
+}
+
+export function TeamDot({ team }: { team: TeamKey }) {
+  return <span aria-hidden className={`inline-block size-2.5 shrink-0 rounded-full ${team === "A" ? "bg-accent" : "bg-[#f08a24]"}`} />;
+}
+
+// 자체전 팀 나누기: 참석자마다 A/B를 고른다. 자동 나누기는 포지션별로 번갈아 배정.
+function TeamSplitEditor({ pool, teams, disabled, saveStatus, onChange, onDone }: {
+  pool: PoolPlayer[]; teams: Record<string, TeamKey>; disabled: boolean; saveStatus: string;
+  onChange: (teams: Record<string, TeamKey>) => void; onDone: () => void;
+}) {
+  const count = (t: TeamKey) => pool.filter(p => teams[p.id] === t).length;
+  const unassigned = pool.filter(p => !teams[p.id]).length;
+  function set(id: string, team: TeamKey) {
+    const next = { ...teams };
+    if (next[id] === team) delete next[id]; else next[id] = team;
+    onChange(next);
+  }
+  function auto() {
+    if (Object.keys(teams).length && !window.confirm("지금 나눈 팀을 지우고 포지션별로 다시 나눌까요? 팀별 라인업 배치도 다시 해야 해요.")) return;
+    onChange(autoSplit(pool));
+  }
+  return <section className="space-y-3 rounded-2xl border border-line bg-card p-4" aria-labelledby="team-split-title">
+    <div className="flex items-center justify-between gap-2">
+      <div><h2 id="team-split-title" className="text-sm font-bold">팀 나누기</h2><p className="mt-1 text-xs text-muted">A <b className="text-fg">{count("A")}</b> · B <b className="text-fg">{count("B")}</b>{unassigned ? ` · 미배정 ${unassigned}` : ""}<span className="ml-2" role="status">{saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : saveStatus === "error" ? "저장 실패" : ""}</span></p></div>
+      <button type="button" disabled={disabled || pool.length < 2} onClick={auto} className="min-h-11 shrink-0 rounded-xl border border-line bg-sunken px-3 text-sm font-bold disabled:opacity-50">자동 나누기</button>
+    </div>
+    {pool.length === 0 ? <p className="text-sm text-muted">참석자를 등록하면 팀을 나눌 수 있어요.</p> :
+      <ul className="divide-y divide-line">{pool.map(p => <li key={p.id} className="flex items-center gap-2 py-1.5">
+        {p.position && <PositionBadge position={p.position} />}
+        <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+        <div className="flex shrink-0 gap-1" role="group" aria-label={`${p.name} 팀`}>
+          {TEAMS.map(t => <button type="button" key={t} disabled={disabled} aria-pressed={teams[p.id] === t} onClick={() => set(p.id, t)}
+            className={`min-h-10 min-w-12 rounded-lg border text-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-accent bg-accent text-white" : "border-[#f08a24] bg-[#f08a24] text-white" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
+        </div>
+      </li>)}</ul>}
+    <button type="button" disabled={disabled || count("A") === 0} onClick={onDone} className={primary}>A팀 라인업 짜기 →</button>
+  </section>;
 }

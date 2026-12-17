@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Calendar, MapPin, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun, Droplet, Wind, Play, ClipboardList } from "lucide-react";
+import { Trophy, ChevronRight, Calendar, MapPin, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun, Droplet, Wind, Play, ClipboardList } from "lucide-react";
 import { getAttendanceSummary, getMatches, getMyAttendanceRaw, getTeamStats, isPast } from "@/lib/data/matches";
 import { getMemberStat } from "@/lib/data/stats";
 import { getFormation } from "@/lib/data/formations";
@@ -13,14 +13,26 @@ import { VideoButton } from "@/components/match/video-button";
 import { PlaceCopy } from "@/components/match/place-copy";
 import { MatchCode } from "@/components/match/match-code";
 import { BellButton } from "@/components/layout/bell-button";
+import { todayInSeoul } from "@/lib/date";
+import { SEASON_START } from "@/lib/season";
 
 export default async function HomePage() {
-  const [matches, profile, team, notifs] = await Promise.all([getMatches(), getMyProfile(), getTeamStats(), getNotifications()]);
+  const [matches, profile, notifs] = await Promise.all([getMatches(), getMyProfile(), getNotifications()]);
   const member = profile?.members as { name?: string } | null;
   const myMemberId = (profile?.member_id as string | null) ?? null;
   const latestNotifAt = notifs[0]?.at ?? null;
-  const season = new Date().getFullYear();
-  const myStat = myMemberId ? await getMemberStat(myMemberId, season) : null;
+
+  // 새해 첫 경기 결과가 나오기 전까지는 지난 시즌 성적을 "마감"으로 보여준다.
+  const today = todayInSeoul();
+  const thisYear = Number(today.slice(0, 4));
+  const hasResult = (year: number) => matches.some((m) => m.match_date.startsWith(`${year}-`) && m.status !== "cancelled" && m.score_for !== null);
+  const season = !hasResult(thisYear) && thisYear - 1 >= SEASON_START ? thisYear - 1 : thisYear;
+  const seasonClosed = season < thisYear;
+  // 시즌 결산 배너: 12월(올해 시즌)과 1월(지난 시즌)
+  const month = Number(today.slice(5, 7));
+  const recapSeason = month === 12 ? thisYear : month === 1 ? thisYear - 1 : null;
+  const showRecap = recapSeason !== null && recapSeason >= SEASON_START && hasResult(recapSeason);
+  const [team, myStat] = await Promise.all([getTeamStats(season), myMemberId ? getMemberStat(myMemberId, season) : Promise.resolve(null)]);
 
   const upcoming = matches.filter((m) => !isPast(m)).sort((a, b) => a.match_date.localeCompare(b.match_date));
   const next = upcoming[0] ?? null;
@@ -47,11 +59,22 @@ export default async function HomePage() {
         </div>
       </div>
 
+      {showRecap && (
+        <Link href={`/stats/recap?season=${recapSeason}`} className="flex items-center gap-3 rounded-[18px] border border-line px-3.5 py-3.5 soft-card" style={{ background: "linear-gradient(120deg, var(--sdn-blue-tint), var(--sdn-surface))" }}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-accent text-white"><Trophy size={20} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-extrabold text-fg">{recapSeason} 시즌 결산</span>
+            <span className="mt-0.5 block text-[12px] text-subtle">득점왕·출석왕과 내 시즌 카드 보기</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-subtle" aria-hidden />
+        </Link>
+      )}
+
       {/* 팀 시즌 성적 — 히어로 */}
       <section className="hero-card px-[22px] py-[20px]">
         <div className="relative flex items-center justify-between">
           <span className="text-[12px] font-bold tracking-[0.2px]" style={{ color: "var(--sdn-hero-accent)" }}>팀 시즌 성적</span>
-          <span className="text-[11.5px]" style={{ color: "var(--sdn-on-hero-sub)" }}>{season} · 총 {team.count}경기</span>
+          <span className="text-[11.5px]" style={{ color: "var(--sdn-on-hero-sub)" }}>{season} · 총 {team.count}경기{seasonClosed && " · 마감"}</span>
         </div>
         <div className="relative mt-4 flex items-end gap-4">
           <div>
@@ -82,7 +105,7 @@ export default async function HomePage() {
           <span className="absolute inset-x-0 top-0 h-[3px] bg-accent" aria-hidden />
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[13px] font-extrabold text-fg">내 기록</span>
-            <span className="text-[10.5px] font-medium text-subtle">{season} 시즌</span>
+            <span className="text-[10.5px] font-medium text-subtle">{season} 시즌{seasonClosed && " · 마감"}</span>
           </div>
           <div className="grid grid-cols-4 gap-1">
             <PersonalStat value={myStat.games} label="경기" />
@@ -149,12 +172,12 @@ export default async function HomePage() {
         <section className="rounded-[20px] border border-line bg-card p-3.5 soft-card">
           <div className="mb-2.5 flex items-center justify-between">
             <span className="text-[12.5px] font-bold text-subtle">지난 경기</span>
-            <LastBadge f={last.score_for} a={last.score_against} />
+            <LastBadge f={last.score_for} a={last.score_against} self={last.type === "self"} />
           </div>
           <div className="mb-3 flex items-start justify-center gap-5">
-            <Crest label="SDN" badge="SDN" small />
+            <Crest label={last.type === "self" ? "A팀" : "SDN"} badge={last.type === "self" ? "A" : "SDN"} small />
             <span className="flex h-[46px] items-center text-[32px] font-extrabold leading-none tracking-[1px] text-fg tabular-nums">{last.score_for ?? "-"} : {last.score_against ?? "-"}</span>
-            <Crest label={last.opponent} badge={last.opponent.slice(0, 2)} opp small />
+            <Crest label={last.type === "self" ? "B팀" : last.opponent} badge={last.type === "self" ? "B" : last.opponent.slice(0, 2)} opp small />
           </div>
           <div className="flex gap-2">
             {last.youtube_url ? (
@@ -282,7 +305,12 @@ function WStat({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) 
     </div>
   );
 }
-function LastBadge({ f, a }: { f: number | null; a: number | null }) {
+function LastBadge({ f, a, self }: { f: number | null; a: number | null; self?: boolean }) {
+  if (self) {
+    if (f === null || a === null) return null;
+    const label = f > a ? "A팀 승" : f < a ? "B팀 승" : "무승부";
+    return <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style={{ background: f === a ? "var(--sdn-muted)" : f > a ? "var(--sdn-blue)" : "#f08a24" }}>{label}</span>;
+  }
   const win = f !== null && a !== null && f > a;
   const draw = f === a;
   const label = win ? "승리" : draw ? "무승부" : "패배";

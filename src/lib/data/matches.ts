@@ -71,13 +71,13 @@ export async function getMatchAttendances(matchId: string): Promise<AttendanceRo
   return (data ?? []) as unknown as AttendanceRow[];
 }
 
-export type GoalRow = { id: string; scorer_id: string | null; assist_id: string | null; scorer_guest_id: string | null; assist_guest_id: string | null; is_own_goal: boolean; assist_pending: boolean };
+export type GoalRow = { id: string; scorer_id: string | null; assist_id: string | null; scorer_guest_id: string | null; assist_guest_id: string | null; is_own_goal: boolean; assist_pending: boolean; team: "A" | "B" | null };
 
 export async function getMatchGoals(matchId: string): Promise<GoalRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("goals")
-    .select("id, scorer_id, assist_id, scorer_guest_id, assist_guest_id, is_own_goal, assist_pending")
+    .select("id, scorer_id, assist_id, scorer_guest_id, assist_guest_id, is_own_goal, assist_pending, team")
     .eq("match_id", matchId)
     .order("created_at");
   if (error) throw new Error("득점 기록을 불러오지 못했어요. 다시 시도해주세요.");

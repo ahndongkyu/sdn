@@ -1,12 +1,16 @@
-import { getMemberStats } from "@/lib/data/stats";
+import { getStatsPage } from "@/lib/data/stats";
 import { RankingList } from "@/components/stats/ranking";
 import { SeasonSelector } from "@/components/stats/season-selector";
 import { seasonList, normalizeSeason } from "@/lib/season";
+import Link from "next/link";
+import { Trophy, ChevronRight } from "lucide-react";
 
-export default async function StatsPage({ searchParams }: { searchParams: Promise<{ season?: string }> }) {
+export default async function StatsPage({ searchParams }: { searchParams: Promise<{ season?: string; scope?: string }> }) {
   const sp = await searchParams;
   const season = normalizeSeason(sp.season ? parseInt(sp.season, 10) : undefined);
-  const stats = await getMemberStats(season);
+  // 득점·도움 기준: 기본 정규 매치, scope=all이면 자체전 포함 (출석은 항상 자체전 포함)
+  const withSelf = sp.scope === "all";
+  const { stats, hasSelfGoals } = await getStatsPage(season, withSelf);
 
   return (
     <div className="space-y-4">
@@ -15,7 +19,19 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <SeasonSelector seasons={seasonList()} current={season} />
       </div>
 
-      <div className="text-[12px] text-subtle">개인 랭킹 · 팀 시즌 성적은 홈에서 확인</div>
+      <Link href={`/stats/recap?season=${season}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold soft-card">
+        <Trophy size={16} className="text-accent" aria-hidden /> <span className="flex-1">{season} 시즌 결산 · 내 시즌 카드</span> <ChevronRight size={16} className="text-subtle" aria-hidden />
+      </Link>
+
+      {hasSelfGoals && <div className="flex items-center justify-between gap-2">
+        <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="득점·도움 기준">
+          {([[false, "정규 매치"], [true, "자체전 포함"]] as const).map(([value, label]) => (
+            <Link key={label} href={`/stats?season=${season}${value ? "&scope=all" : ""}`} aria-current={withSelf === value ? "true" : undefined} replace scroll={false}
+              className={`flex min-h-9 items-center rounded-lg px-3 text-xs font-bold ${withSelf === value ? "bg-tint text-accent" : "text-muted"}`}>{label}</Link>
+          ))}
+        </div>
+        <span className="text-[11px] text-subtle">출석은 자체전 포함</span>
+      </div>}
 
       <RankingList stats={stats} />
     </div>

@@ -1,7 +1,7 @@
 import { lineupPositionColor } from "./lineup-colors";
 import { effectiveLineup, PRESETS, QUARTERS, type LineupDraft, type PoolPlayer } from "./formation-layout";
 
-export async function createLineupImage(draft: LineupDraft, pool: PoolPlayer[], opponent: string, details: string): Promise<Blob> {
+export async function createLineupImage(draft: LineupDraft, pool: PoolPlayer[], title: string, details: string): Promise<Blob> {
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = 2400;
@@ -17,7 +17,7 @@ export async function createLineupImage(draft: LineupDraft, pool: PoolPlayer[], 
     ctx!.fillText(value, x, y, maxWidth);
   }
   ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 2400, 3200);
-  text(`SDN FC vs ${opponent}`, 100, 130, 64, 2200);
+  text(title, 100, 130, 64, 2200);
   text(details, 100, 205, 34, 2200, muted);
   QUARTERS.forEach((q, index) => {
     const lineup = effectiveLineup(draft, q);
