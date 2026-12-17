@@ -250,7 +250,9 @@ export async function setAttendance(matchId: string, status: "going" | "notGoing
   if (error) return { ok: false, message: "참석 여부 저장에 실패했어요." };
 
   revalidatePath(`/matches/${matchId}`);
+  revalidatePath(`/matches/${matchId}/attend`);
   revalidatePath("/matches");
+  revalidatePath("/");
   return { ok: true, message: "참석 여부가 저장됐어요." };
 }
 

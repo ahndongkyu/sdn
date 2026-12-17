@@ -123,6 +123,35 @@ export async function getTeamStats(season?: number) {
   return { count, win, draw, loss, gf, ga, winRate: count ? Math.round((win / count) * 100) : 0 };
 }
 
+export type AttendStatus = "going" | "notGoing" | "undecided";
+export type AttendanceSummary = Record<AttendStatus, number> & { noResponse: number };
+
+// 활성 회원 기준 이번 경기 응답 집계 (용병·비활성 회원 제외). noResponse: 아직 한 번도 응답하지 않은 회원 수
+export async function getAttendanceSummary(matchId: string): Promise<AttendanceSummary> {
+  const supabase = await createClient();
+  const [{ data: rows }, { data: members }] = await Promise.all([
+    supabase.from("attendances").select("member_id, status").eq("match_id", matchId).not("member_id", "is", null),
+    supabase.from("members").select("id").eq("status", "active"),
+  ]);
+  const active = new Set((members ?? []).map((m) => m.id as string));
+  const summary: AttendanceSummary = { going: 0, notGoing: 0, undecided: 0, noResponse: 0 };
+  let answered = 0;
+  for (const row of rows ?? []) {
+    if (!active.has(row.member_id as string)) continue;
+    answered += 1;
+    summary[row.status as AttendStatus] += 1;
+  }
+  summary.noResponse = Math.max(0, active.size - answered);
+  return summary;
+}
+
+// 내 응답 그대로 (응답 전이면 null)
+export async function getMyAttendanceRaw(matchId: string, memberId: string): Promise<AttendStatus | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("attendances").select("status").eq("match_id", matchId).eq("member_id", memberId).maybeSingle();
+  return (data?.status as AttendStatus | undefined) ?? null;
+}
+
 // 현재 로그인 회원의 이 경기 참석 상태
 export async function getMyAttendance(matchId: string, memberId: string) {
   const supabase = await createClient();

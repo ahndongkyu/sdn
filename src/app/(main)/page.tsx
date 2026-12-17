@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Calendar, MapPin, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun, Droplet, Wind, Play, ClipboardList } from "lucide-react";
-import { getMatches, getMyAttendance, getTeamStats, isPast } from "@/lib/data/matches";
+import { getAttendanceSummary, getMatches, getMyAttendanceRaw, getTeamStats, isPast } from "@/lib/data/matches";
 import { getMemberStat } from "@/lib/data/stats";
 import { getFormation } from "@/lib/data/formations";
 import { getMyProfile } from "@/lib/data/auth";
@@ -28,9 +28,10 @@ export default async function HomePage() {
   const last = matches.filter((match) => isPast(match) && match.status !== "cancelled")[0] ?? null;
 
   // 날씨는 외부 API라 Suspense로 분리 스트리밍 (홈 렌더를 막지 않음)
-  const [myStatus, nextFormation] = await Promise.all([
-    next && myMemberId ? getMyAttendance(next.id, myMemberId) : Promise.resolve("undecided" as const),
+  const [myStatus, nextFormation, nextSummary] = await Promise.all([
+    next && myMemberId ? getMyAttendanceRaw(next.id, myMemberId) : Promise.resolve(null),
     next ? getFormation(next.id) : Promise.resolve(null),
+    next ? getAttendanceSummary(next.id) : Promise.resolve(null),
   ]);
   const hasLineup = !!nextFormation;
   const diff = team.gf - team.ga;
@@ -122,7 +123,7 @@ export default async function HomePage() {
               )}
             </div>
           )}
-          <NextMatchActions matchId={next.id} current={myStatus} hasLineup={hasLineup} />
+          <NextMatchActions matchId={next.id} current={myStatus} hasLineup={hasLineup} summary={nextSummary!} canVote={!!myMemberId && next.status !== "cancelled"} />
         </section>
       ) : (
         <section className="flex items-center gap-3.5 rounded-[20px] border border-dashed bg-card px-[18px] py-4" style={{ borderColor: "var(--sdn-dash)" }}>

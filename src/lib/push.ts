@@ -59,19 +59,28 @@ export async function sendToSubscriptions(
   return expired;
 }
 
-// 특정 회원들에게 푸시 발송 (운영진 세션 — RLS로 profiles/subscriptions 전체 조회)
+// 특정 회원들에게 푸시 발송 (운영진 세션 — RLS로 profiles/subscriptions 전체 조회).
+// 실제로 전달된 회원 수를 돌려준다.
 export async function sendPushToMembers(
   memberIds: string[],
   payload: { title: string; body: string; url?: string },
-) {
-  if (!ensure() || memberIds.length === 0) return;
-  const { supabase, profileIds } = await getActiveProfileIds(memberIds);
-  if (profileIds.length === 0) return;
+): Promise<number> {
+  if (!ensure() || memberIds.length === 0) return 0;
+  const supabase = await createClient();
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, member_id, members(status)")
+    .in("member_id", memberIds);
+  const rows = (profiles ?? []) as { id: string; member_id: string; members: ProfileMember }[];
+  const activeIds = new Set(activeProfileIds(rows));
+  const memberOf = new Map(rows.filter((row) => activeIds.has(row.id)).map((row) => [row.id, row.member_id]));
+  if (memberOf.size === 0) return 0;
   const { data: subs } = await supabase
     .from("push_subscriptions")
-    .select("id, endpoint, p256dh, auth")
-    .in("profile_id", profileIds);
+    .select("id, profile_id, endpoint, p256dh, auth")
+    .in("profile_id", [...memberOf.keys()]);
   const json = JSON.stringify(payload);
+  const reached = new Set<string>();
   await Promise.all(
     (subs ?? []).map(async (s) => {
       try {
@@ -79,12 +88,14 @@ export async function sendPushToMembers(
           { endpoint: s.endpoint as string, keys: { p256dh: s.p256dh as string, auth: s.auth as string } },
           json,
         );
+        reached.add(memberOf.get(s.profile_id as string)!);
       } catch (e) {
         const code = (e as { statusCode?: number })?.statusCode;
         if (code === 404 || code === 410) await supabase.from("push_subscriptions").delete().eq("id", s.id);
       }
     }),
   );
+  return reached.size;
 }
 
 // 운영진/관리자에게만 푸시 발송.
