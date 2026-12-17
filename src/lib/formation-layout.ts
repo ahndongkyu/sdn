@@ -83,3 +83,24 @@ export function serializeLineup(draft: LineupDraft): FormationLayout {
     ...Object.fromEntries(Object.entries(draft.overrides).map(([q, lineup]) => [`override:${q}`, lineup])),
   };
 }
+
+/** 1~4쿼터 실제 라인업(별도 배치가 없으면 기본 라인업)을 합산한 선수별 출전 쿼터 수 */
+export function quarterCounts(draft: LineupDraft, pool: PoolPlayer[]): Map<string, number> {
+  const counts = new Map(pool.map(p => [p.id, 0]));
+  for (const q of QUARTERS) {
+    for (const { memberId } of effectiveLineup(draft, q).assignments) {
+      const count = counts.get(memberId);
+      if (count !== undefined) counts.set(memberId, count + 1);
+    }
+  }
+  return counts;
+}
+
+export type QuarterTarget = { low: number; high: number };
+
+/** 권장 출전 쿼터: 11자리 × 4쿼터를 참석 인원으로 나눈 값. 한 사람이 4쿼터를 넘게 뛸 수는 없다. */
+export function quarterTarget(players: number): QuarterTarget {
+  if (players <= 0) return { low: 0, high: 0 };
+  const share = Math.min(QUARTERS.length, (11 * QUARTERS.length) / players);
+  return { low: Math.floor(share), high: Math.ceil(share) };
+}

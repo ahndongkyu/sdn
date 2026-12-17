@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { lineupPositionColor } from "@/lib/lineup-colors";
 import { PRESETS, type PoolPlayer, type QuarterLineup } from "@/lib/formation-layout";
 
-export function LineupPitch({ lineup, pool, onSelect }: {
+export function LineupPitch({ lineup, pool, onSelect, badge }: {
   lineup: QuarterLineup; pool: PoolPlayer[]; onSelect?: (slot: number) => void;
+  /** 배치된 선수 원 오른쪽 위에 붙일 표시 (예: 출전 쿼터 수) */
+  badge?: (memberId: string) => ReactNode;
 }) {
   return (
     <div className="relative h-[390px] w-full overflow-hidden rounded-2xl lineup-pitch" aria-label="선수 배치도">
@@ -16,7 +19,7 @@ export function LineupPitch({ lineup, pool, onSelect }: {
         const color = lineupPositionColor(slot.label);
         const style = { left: `${slot.x}%`, top: `${slot.y}%`, translate: "-50% -50%" };
         const content = <>
-          <span style={player ? { backgroundColor: color.background, color: color.foreground, borderColor: color.border } : undefined} className={`mx-auto flex size-8 items-center justify-center rounded-full border text-[11px] font-semibold ${player ? "shadow-sm" : "border-dashed border-[var(--lineup-mark)] text-muted"}`}>{!player && onSelect ? "+" : slot.label}</span>
+          <span style={player ? { backgroundColor: color.background, color: color.foreground, borderColor: color.border } : undefined} className={`relative mx-auto flex size-8 items-center justify-center rounded-full border text-[11px] font-semibold ${player ? "shadow-sm" : "border-dashed border-[var(--lineup-mark)] text-muted"}`}>{!player && onSelect ? "+" : slot.label}{player && badge?.(player.id)}</span>
           <span className="mt-1 block w-full truncate rounded bg-[var(--lineup-grass)] text-xs leading-5">{player?.name ?? (onSelect ? `${slot.label} 선택` : "미배정")}</span>
         </>;
         return onSelect ? <button key={i} type="button" data-lineup-slot={i} onClick={() => onSelect(i)} style={style} aria-label={`${slot.label} ${player?.name ?? "빈 자리"} 선수 선택`} className="absolute min-h-14 w-[19%] rounded-lg text-center">{content}</button>

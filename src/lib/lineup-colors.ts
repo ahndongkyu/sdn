@@ -12,3 +12,12 @@ export function lineupPositionColor(label: string) {
   if (["LW", "RW", "ST", "CF"].includes(label)) return LINEUP_POSITION_COLORS.FW;
   return LINEUP_POSITION_COLORS.MF;
 }
+
+// 출전 쿼터 수 배지 색 (권장 범위 기준)
+export function quarterCountColor(count: number, target: { low: number; high: number }) {
+  if (count >= target.high) return "#16b585"; // 충분
+  if (count >= target.low) return "#2f9e8b"; // 권장 하한
+  if (count === 0) return "#8f99aa"; // 미출전
+  if (count >= target.low - 1) return "#d97f1c"; // 조금 부족
+  return "#dc2f3c"; // 많이 부족
+}
