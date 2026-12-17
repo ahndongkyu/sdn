@@ -435,6 +435,11 @@ a.tap:active {
   --lineup-mark: #789888;
 }
 
+/* 구장 위 선수 이름표: 잔디와 구분되는 짙은 남색 칩 */
+.lineup-name {
+  background: rgba(20, 33, 61, 0.82);
+  color: #ffffff;
+}
 .lineup-pitch {
   background: repeating-linear-gradient(to bottom, var(--lineup-grass) 0 12.5%, var(--lineup-stripe) 12.5% 25%);
 }

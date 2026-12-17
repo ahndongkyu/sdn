@@ -49,14 +49,14 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   const [draft, setDraft] = useState(() => readLineup(initial, pool));
   const [quarter, setQuarter] = useState<number | "base">(isManager ? "base" : 1);
   const [expanded, setExpanded] = useState(false);
-  const [selected, setSelected] = useState<number | null>(null);
+  // 탭 배치: 대기 선수 또는 구장 자리를 먼저 고르고, 다음 탭으로 넣기·교체·자리 바꾸기
+  const [picked, setPicked] = useState<{ type: "bench"; id: string } | { type: "slot"; slot: number } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareQuarter, setShareQuarter] = useState(1);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "dirty" | "saving" | "error">(initial ? "saved" : "idle");
   const [busy, setBusy] = useState(false);
   const [generated, setGenerated] = useState<{ url: string; file: File } | null>(null);
   const [canShare, setCanShare] = useState(false);
-  const [search, setSearch] = useState("");
   const [fewestFirst, setFewestFirst] = useState(true);
   const draftRef = useRef(draft);
   const dirtyRef = useRef(false);
@@ -64,8 +64,8 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queueRef = useRef<Promise<boolean>>(Promise.resolve(true));
   const urlRef = useRef<string | null>(null);
-  const pickerRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
+  const benchRef = useRef<HTMLElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const lineup = effectiveLineup(draft, quarter);
@@ -127,13 +127,6 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     };
   }, [flush]);
 
-  useEffect(() => {
-    if (selected !== null) {
-      pickerRef.current?.scrollIntoView({ block: "nearest" });
-      pickerRef.current?.querySelector("input")?.focus({ preventScroll: true });
-    }
-  }, [selected]);
-
   function change(next: LineupDraft, restoring = false) {
     if (!isManager || busy || (recovery && !restoring)) return;
     setDraft(next); draftRef.current = next;
@@ -151,16 +144,37 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   }
 
   function edit(next: QuarterLineup) { change(updateLineup(draftRef.current, quarter, next)); }
-  function closePicker() {
-    const slot = selected;
-    setSelected(null); setSearch("");
-    requestAnimationFrame(() => boardRef.current?.querySelector<HTMLButtonElement>(`[data-lineup-slot="${slot}"]`)?.focus({ preventScroll: true }));
+  function memberAt(slot: number) { return lineup.assignments.find(a => a.slot === slot)?.memberId; }
+  function arrange(next: { slot: number; memberId: string }[]) {
+    edit({ ...lineup, assignments: next.sort((a, b) => a.slot - b.slot) });
+    setPicked(null);
   }
-  function assign(memberId?: string) {
-    if (selected === null) return;
-    edit({ ...lineup, assignments: [...lineup.assignments.filter(a => a.slot !== selected && a.memberId !== memberId), ...(memberId ? [{ slot: selected, memberId }] : [])].sort((a, b) => a.slot - b.slot) });
-    closePicker();
+  // 자리에 선수 넣기. 원래 있던 선수는 대기로, 넣는 선수가 다른 자리에 있었다면 그 자리는 빈다.
+  function put(slot: number, memberId: string) {
+    arrange([...lineup.assignments.filter(a => a.slot !== slot && a.memberId !== memberId), { slot, memberId }]);
   }
+  function swap(from: number, to: number) {
+    const a = memberAt(from), b = memberAt(to);
+    arrange([
+      ...lineup.assignments.filter(x => x.slot !== from && x.slot !== to),
+      ...(a ? [{ slot: to, memberId: a }] : []),
+      ...(b ? [{ slot: from, memberId: b }] : []),
+    ]);
+  }
+  function tapSlot(slot: number) {
+    if (picked?.type === "bench") return put(slot, picked.id);
+    if (picked?.type === "slot") return picked.slot === slot ? setPicked(null) : swap(picked.slot, slot);
+    setPicked({ type: "slot", slot });
+    // 고른 다음엔 대기 선수 목록이 보이게
+    requestAnimationFrame(() => benchRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }
+  function tapBench(memberId: string) {
+    if (picked?.type === "slot") return put(picked.slot, memberId);
+    const next = picked?.type === "bench" && picked.id === memberId ? null : { type: "bench" as const, id: memberId };
+    setPicked(next);
+    if (next) requestAnimationFrame(() => boardRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }
+  function benchOut(slot: number) { arrange(lineup.assignments.filter(a => a.slot !== slot)); }
   async function navigate(path: string) {
     setBusy(true);
     if (await flush()) router.push(path);
@@ -168,7 +182,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
     setBusy(false);
   }
   function switchQuarter(q: number | "base") {
-    setQuarter(q); setSelected(null); setSearch("");
+    setQuarter(q); setPicked(null);
     requestAnimationFrame(() => editorRef.current?.scrollIntoView({ block: "start" }));
   }
   function setSharing(open: boolean) {
@@ -246,25 +260,27 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
       <div><h1 className="text-xl font-bold">{isManager ? "오늘 뛸 자리를 정해요" : "오늘의 라인업"}</h1><p className="mt-1 text-xs text-muted">vs {opponent} · 참석 {pool.length}명</p></div>
       {isManager && pool.length > 0 && <div className="flex items-center gap-3 rounded-xl bg-tint px-3 py-2.5">
         <p className="min-w-0 flex-1 text-xs">출전 쿼터 평균 <b className="text-accent">{average.toFixed(1)}</b> · 권장 <b className="text-accent">{target.low === target.high ? target.low : `${target.low}~${target.high}`}</b>쿼터<small className="mt-0.5 block text-[11px] text-muted">1~4쿼터 배치를 합산해요</small></p>
-        <span className={`shrink-0 text-xs font-bold ${shortCount ? "text-danger" : "text-accent"}`}>{shortCount ? `${shortCount}명 부족` : "고르게 배치됨"}</span>
+        <span className={`shrink-0 text-xs font-bold ${![...counts.values()].some(Boolean) ? "text-muted" : shortCount ? "text-danger" : "text-accent"}`}>{counts.size && ![...counts.values()].some(Boolean) ? "배치 전" : shortCount ? `${shortCount}명 부족` : "고르게 배치됨"}</span>
       </div>}
       {!isManager && <QuarterTabs value={quarter as number} onChange={switchQuarter} />}
       <div ref={editorRef} className="scroll-mt-4 flex items-center justify-between gap-3">
         <div><h2 className="text-sm font-bold">{quarter === "base" ? "기본 라인업" : `${quarter}쿼터 라인업`}</h2><p className="mt-1 text-xs text-muted">{quarter === "base" ? customCount ? "별도 배치한 쿼터 제외 · 공통 적용" : "1~4쿼터 공통" : draft.overrides[quarter] ? "이 쿼터만 별도로 배치" : "기본 라인업 사용 중"}</p></div>
-        {isManager ? <label><span className="sr-only">포메이션 선택</span><select value={lineup.preset} disabled={selected !== null || busy || Boolean(recovery)} onChange={e => edit({ ...lineup, preset: e.target.value })} className="min-h-11 appearance-none rounded-xl border border-line bg-card px-3 text-base font-medium">{Object.keys(PRESETS).map(p => <option key={p}>{p}</option>)}</select></label> : <span className="text-sm text-muted">{lineup.preset}</span>}
+        {isManager ? <label><span className="sr-only">포메이션 선택</span><select value={lineup.preset} disabled={busy || Boolean(recovery)} onChange={e => edit({ ...lineup, preset: e.target.value })} className="min-h-11 appearance-none rounded-xl border border-line bg-card px-3 text-base font-medium">{Object.keys(PRESETS).map(p => <option key={p}>{p}</option>)}</select></label> : <span className="text-sm text-muted">{lineup.preset}</span>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"><span>{lineup.assignments.length} / 11명 배치</span>{isManager && <span role="status">{saveStatus === "error" ? <button type="button" onClick={() => void flush()} className="min-h-11 text-danger">저장 실패 · 다시 시도</button> : saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : saveStatus === "idle" ? "자동 저장" : "자동 저장됨"}</span>}</div>
-      {selected === null ? <div ref={boardRef}><LineupPitch lineup={lineup} pool={pool} onSelect={isManager && !recovery ? slot => setSelected(slot) : undefined} badge={isManager ? id => <QuarterBadge count={countOf(id)} target={target} onPitch /> : undefined} /><p className="mt-3 text-center text-xs text-muted">{isManager ? "빈 자리나 선수를 누르면 배치·교체할 수 있어요." : "쿼터를 눌러 선수 배치를 확인하세요."}</p></div> : <section ref={pickerRef} aria-label="선수 선택" className="min-h-[390px] rounded-2xl border border-line bg-card p-4" onKeyDown={e => { if (e.key === "Escape") closePicker(); }}>
-        <div className="flex items-center justify-between"><h2 className="font-bold">{PRESETS[lineup.preset][selected].label} 선수 선택</h2><button type="button" aria-label="선수 선택 닫기" onClick={closePicker} className="flex size-11 items-center justify-center"><X size={20} /></button></div>
-        <div className="mb-3 flex items-center justify-between gap-2"><p className="text-xs text-muted">현재 라인업에 아직 배치되지 않은 선수</p><div className="flex shrink-0 gap-1" role="group" aria-label="선수 정렬">{([[true, "덜 뛴 순"], [false, "이름순"]] as const).map(([value, label]) => <button type="button" key={label} aria-pressed={fewestFirst === value} onClick={() => setFewestFirst(value)} className="min-h-9 rounded-lg bg-sunken px-2.5 text-xs font-bold text-muted aria-pressed:bg-accent aria-pressed:text-white">{label}</button>)}</div></div>
-        <label><span className="sr-only">선수 이름 검색</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="이름 검색" className="input !text-base" /></label>
-        <div className="mt-3 grid grid-cols-2 gap-2">{pool.filter(p => (!assignedIds.has(p.id) || lineup.assignments.some(a => a.slot === selected && a.memberId === p.id)) && p.name.includes(search.trim())).sort(fewestFirst ? byFewest : byName).map(p => <button type="button" key={p.id} onClick={() => assign(p.id)} aria-pressed={lineup.assignments.some(a => a.slot === selected && a.memberId === p.id)} style={countOf(p.id) < target.low ? { borderColor: quarterCountColor(countOf(p.id), target) } : undefined} className={`${secondary} flex items-center gap-1.5 text-left aria-pressed:border-accent aria-pressed:bg-tint`}><span className="min-w-0 flex-1 break-words">{p.name}</span><QuarterBadge count={countOf(p.id)} target={target} /></button>)}</div>
-        {bench.length === 0 && !lineup.assignments.some(a => a.slot === selected) && <p className="mt-4 text-sm text-muted">배치할 대기 선수가 없어요.</p>}
-        {lineup.assignments.some(a => a.slot === selected) && <button type="button" onClick={() => assign()} className="mt-3 min-h-11 w-full text-sm text-accent">이 자리 비우기</button>}
-      </section>}
-      <section className="rounded-2xl border border-line bg-card p-4">
+      <div ref={boardRef}>
+        {isManager && <PickGuide picked={picked} lineup={lineup} pool={pool} onBenchOut={benchOut} onCancel={() => setPicked(null)} />}
+        <LineupPitch lineup={lineup} pool={pool} onSelect={isManager && !recovery ? tapSlot : undefined} selectedSlot={picked?.type === "slot" ? picked.slot : null} targeting={picked !== null} badge={isManager ? id => <QuarterBadge count={countOf(id)} target={target} onPitch /> : undefined} />
+        {!isManager && <p className="mt-3 text-center text-xs text-muted">쿼터를 눌러 선수 배치를 확인하세요.</p>}
+      </div>
+      <section ref={benchRef} className="scroll-mb-24 rounded-2xl border border-line bg-card p-4">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-bold">대기 선수 {bench.length}명</h2>{isManager && <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/attendance`)} className="min-h-11 text-sm text-accent">참석 관리 ›</button>}</div>
-        <div className="mt-2 flex flex-wrap gap-2">{(isManager ? [...bench].sort(byFewest) : bench).map(p => <span key={p.id} className="inline-flex items-center gap-1.5 rounded-lg bg-sunken px-2 py-2 text-xs text-muted">{p.name}{isManager && <QuarterBadge count={countOf(p.id)} target={target} />}</span>)}</div>
+        {isManager && bench.length > 1 && <div className="mt-1 flex items-center justify-between gap-2"><p className="text-xs text-muted">{picked?.type === "slot" ? <><b className="text-accent">{PRESETS[lineup.preset][picked.slot]?.label}</b> 자리에 넣을 선수를 탭하세요.</> : "선수를 탭한 뒤 구장의 자리를 탭하세요."}</p><div className="flex shrink-0 gap-1" role="group" aria-label="대기 선수 정렬">{([[true, "덜 뛴 순"], [false, "이름순"]] as const).map(([value, label]) => <button type="button" key={label} aria-pressed={fewestFirst === value} onClick={() => setFewestFirst(value)} className="min-h-9 rounded-lg bg-sunken px-2.5 text-xs font-bold text-muted aria-pressed:bg-accent aria-pressed:text-white">{label}</button>)}</div></div>}
+        {isManager ? <div className="mt-2 flex flex-wrap gap-2">{[...bench].sort(fewestFirst ? byFewest : byName).map(p => {
+          const active = picked?.type === "bench" && picked.id === p.id;
+          return <button type="button" key={p.id} disabled={Boolean(recovery) || busy} onClick={() => tapBench(p.id)} aria-pressed={active} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-sunken px-3 text-sm aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:font-bold aria-pressed:text-accent disabled:opacity-50">{p.name}<QuarterBadge count={countOf(p.id)} target={target} /></button>;
+        })}</div>
+        : <div className="mt-2 flex flex-wrap gap-2">{bench.map(p => <span key={p.id} className="rounded-lg bg-sunken px-2 py-2 text-xs text-muted">{p.name}</span>)}</div>}
         {pool.length === 0 && <p className="mt-2 text-sm text-muted">참석자를 등록하면 라인업을 배치할 수 있어요.</p>}
         {pool.length > 0 && !bench.length && <p className="mt-2 text-xs text-muted">참석자 전원이 배치됐어요.</p>}
       </section>
@@ -273,7 +289,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
         {expanded && <div id="quarter-options" className="mt-3 space-y-3">
           <div className="flex gap-1" role="group" aria-label="편집할 라인업">{(["base", ...QUARTERS] as const).map(q => <button type="button" key={q} onClick={() => switchQuarter(q)} aria-pressed={quarter === q} className="min-h-14 min-w-0 flex-1 rounded-lg border border-line bg-sunken px-1 text-xs aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:text-accent">{q === "base" ? "기본" : `${q}Q`}<small className="mt-1 block">{q === "base" ? "공통" : draft.overrides[q] ? "별도" : "기본"}</small></button>)}</div>
           <p className="text-xs text-muted">별도로 바꾸지 않은 쿼터는 기본 라인업을 따라가요.</p>
-          {quarter !== "base" && draft.overrides[quarter] && <button type="button" onClick={() => { const overrides = { ...draft.overrides }; delete overrides[quarter]; change({ ...draft, overrides }); setSelected(null); }} className="min-h-11 text-left text-sm text-accent">이 쿼터를 기본 라인업으로 되돌리기</button>}
+          {quarter !== "base" && draft.overrides[quarter] && <button type="button" onClick={() => { const overrides = { ...draft.overrides }; delete overrides[quarter]; change({ ...draft, overrides }); setPicked(null); }} className="min-h-11 text-left text-sm text-accent">이 쿼터를 기본 라인업으로 되돌리기</button>}
         </div>}
       </section>}
       <button type="button" disabled={Boolean(recovery)} onClick={() => { setShareQuarter(quarter === "base" ? 1 : quarter); setSharing(true); }} className={`${primary} flex items-center justify-center gap-2`}><Share2 size={17} />라인업 공유하기</button>
@@ -294,4 +310,22 @@ function QuarterBadge({ count, target, onPitch = false }: { count: number; targe
     : "flex h-[18px] min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-extrabold leading-none text-white"}>
     <span aria-hidden>{count}Q</span><span className="sr-only">{count}쿼터 출전</span>
   </span>;
+}
+
+function PickGuide({ picked, lineup, pool, onBenchOut, onCancel }: {
+  picked: { type: "bench"; id: string } | { type: "slot"; slot: number } | null;
+  lineup: QuarterLineup; pool: PoolPlayer[]; onBenchOut: (slot: number) => void; onCancel: () => void;
+}) {
+  const nameOf = (id?: string) => pool.find(p => p.id === id)?.name;
+  const slotMember = picked?.type === "slot" ? lineup.assignments.find(a => a.slot === picked.slot)?.memberId : undefined;
+  const label = picked?.type === "slot" ? PRESETS[lineup.preset][picked.slot]?.label : "";
+  const message = !picked ? "빈 자리나 선수를 탭하고, 대기 선수를 탭하면 바로 들어가요."
+    : picked.type === "bench" ? <><b className="text-accent">{nameOf(picked.id)}</b> 선택됨 · 넣을 자리를 탭하세요</>
+    : slotMember ? <><b className="text-accent">{label} {nameOf(slotMember)}</b> 선택됨 · 대기 선수를 탭하면 교체, 다른 자리를 탭하면 자리 바꾸기</>
+    : <><b className="text-accent">{label}</b> 자리 선택됨 · 넣을 대기 선수를 탭하세요</>;
+  return <div className="mb-2 flex min-h-11 items-center gap-2 text-xs text-muted" role="status">
+    <p className="min-w-0 flex-1">{message}</p>
+    {picked?.type === "slot" && slotMember && <button type="button" onClick={() => onBenchOut(picked.slot)} className="min-h-9 shrink-0 rounded-lg border border-line bg-card px-2.5 text-xs">대기로 빼기</button>}
+    {picked && <button type="button" onClick={onCancel} className="min-h-9 shrink-0 rounded-lg px-2 text-xs text-accent">취소</button>}
+  </div>;
 }
