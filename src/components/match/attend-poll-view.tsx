@@ -91,7 +91,7 @@ export function AttendPollView({
         <div className="mb-3 flex items-center gap-1.5 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-caption font-medium text-warn">
           <Clock size={12} /> 경기 시작 전까지 투표할 수 있어요
         </div>
-        <div className="mb-3.5">
+        <div className="mb-4">
           <div className="text-body font-extrabold">{title}</div>
           <div className="mt-1 text-body-sm text-muted">{dateLine}</div>
           {place && <div className="text-body-sm text-muted">{place}</div>}
@@ -107,7 +107,7 @@ export function AttendPollView({
                 key={o.v}
                 onClick={() => vote(o.v)}
                 disabled={!canInteract}
-                className={`relative w-full overflow-hidden rounded-xl border px-3.5 py-2.5 text-left disabled:opacity-100 ${mine ? "" : "border-line"}`}
+                className={`relative w-full overflow-hidden rounded-xl border px-4 py-3 text-left disabled:opacity-100 ${mine ? "" : "border-line"}`}
                 style={mine ? { borderColor: o.color } : undefined}
               >
                 <span className="absolute inset-y-0 left-0" style={{ width: `${pct}%`, background: o.color, opacity: 0.13 }} />
@@ -121,7 +121,7 @@ export function AttendPollView({
           })}
         </div>
 
-        <button onClick={() => setShowModal(true)} className="mt-2.5 flex w-full items-center justify-end gap-0.5 text-caption font-bold text-muted">
+        <button onClick={() => setShowModal(true)} className="mt-3 flex w-full items-center justify-end gap-0.5 text-caption font-bold text-muted">
           {total}명 참여 · 명단 보기 <ChevronRight size={14} />
         </button>
       </div>
@@ -132,14 +132,14 @@ export function AttendPollView({
         {comments.length === 0 ? (
           <div className="py-5 text-center text-caption text-faint">미정이거나 상황 공유할 게 있으면 댓글로 남겨보세요.</div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {comments.map((c) => (
-              <div key={c.id} className="flex gap-2.5">
+              <div key={c.id} className="flex gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-badge font-bold text-white" style={{ background: POSITION_COLOR[c.position1 as Position] ?? "#889" }}>{c.authorName.slice(0, 1)}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-body-sm font-bold">
                     {c.authorName}
-                    {c.isManagerAuthor && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-badge font-bold text-accent-strong">{c.title ?? "운영진"}</span>}
+                    {c.isManagerAuthor && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{c.title ?? "운영진"}</span>}
                   </div>
                   <div className="mt-0.5 whitespace-pre-line text-body-sm leading-snug text-fg">{c.body}</div>
                   <div className="mt-1 flex items-center gap-3 text-badge text-subtle">
@@ -155,7 +155,7 @@ export function AttendPollView({
 
       {/* 댓글 입력 (하단 고정 느낌) */}
       {canInteract && (
-        <div className="sticky bottom-2 flex items-center gap-2 rounded-full border border-line bg-card px-2 py-1.5 soft-card">
+        <div className="sticky bottom-2 flex items-center gap-2 rounded-full border border-line bg-card px-2 py-2 soft-card">
           <input
             value={newC}
             onChange={(e) => setNewC(e.target.value)}
@@ -186,7 +186,7 @@ function AttendModal({ groups, onClose }: { groups: { going: Person[]; notGoing:
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={onClose}>
       <div className="w-full max-w-[360px] overflow-hidden rounded-2xl bg-card" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-divider px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-divider px-4 py-4">
           <span className="text-body font-bold">참석 현황</span>
           <button onClick={onClose}><X size={18} className="text-muted" /></button>
         </div>
@@ -198,7 +198,7 @@ function AttendModal({ groups, onClose }: { groups: { going: Person[]; notGoing:
                 <button
                   onClick={() => !g.fixed && setOpen((s) => ({ ...s, [g.k]: !s[g.k] }))}
                   disabled={g.fixed}
-                  className="mb-2.5 flex w-full items-center gap-1.5"
+                  className="mb-3 flex w-full items-center gap-1.5"
                 >
                   <span className="text-body-sm font-bold">{g.k}</span>
                   <span className="text-caption font-bold text-subtle">{g.list.length}명</span>
@@ -210,7 +210,7 @@ function AttendModal({ groups, onClose }: { groups: { going: Person[]; notGoing:
                   ) : (
                     <div className="grid grid-cols-4 gap-1.5">
                       {g.list.map((p, i) => (
-                        <div key={i} className="truncate rounded-full border-[1.5px] bg-card py-1.5 text-center text-caption font-bold text-fg" style={{ borderColor: POSITION_COLOR[p.position1 as Position] ?? "#889" }}>
+                        <div key={i} className="truncate rounded-full border-[1.5px] bg-card py-2 text-center text-caption font-bold text-fg" style={{ borderColor: POSITION_COLOR[p.position1 as Position] ?? "#889" }}>
                           {p.name}
                         </div>
                       ))}

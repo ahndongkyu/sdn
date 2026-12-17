@@ -3,13 +3,14 @@ import { Plus } from "lucide-react";
 import { getMatches } from "@/lib/data/matches";
 import { getMyProfile } from "@/lib/data/auth";
 import { MatchList } from "@/components/match/match-list";
+import { isManagerRole } from "@/lib/roles";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function MatchesPage({ searchParams }: { searchParams: SearchParams }) {
   const [matches, profile, query] = await Promise.all([getMatches(), getMyProfile(), searchParams]);
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
   const rawYear = Array.isArray(query.year) ? query.year[0] : query.year;
   const parsedYear = Number(rawYear);
   const initialYear = Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100

@@ -10,7 +10,7 @@ export function ThemeToggle() {
   const isDark = mounted && theme === "dark";
 
   return (
-    <div className="flex items-center gap-3 px-3.5 py-3">
+    <div className="flex items-center gap-3 px-4 py-3">
       <Moon size={19} className="text-accent" />
       <div className="flex-1">
         <div className="text-body-sm">다크 모드</div>

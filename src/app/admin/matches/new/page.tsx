@@ -1,10 +1,9 @@
-import Link from "next/link";
-import { X } from "lucide-react";
 import { createMatch } from "@/lib/actions/matches";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { PlaceSearch } from "@/components/match/place-search";
 import { MatchTimeField } from "@/components/match/match-time-field";
 import { OpponentField } from "@/components/match/opponent-field";
+import { PageHeader } from "@/components/ui/page-header";
 
 const UNIFORMS = ["빨검", "파랑", "연핑크", "진남색"];
 
@@ -13,34 +12,29 @@ export default function NewMatchPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center gap-2">
-        <Link href="/matches" aria-label="경기 등록 취소" className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-sunken">
-          <X size={19} />
-        </Link>
-        <h1 className="text-title-3 font-bold text-fg">경기 등록</h1>
-      </div>
+      <div className="mb-6"><PageHeader back="/matches" close backLabel="경기 등록 취소" title="경기 등록" /></div>
 
       <form action={createMatch} className="space-y-5">
         <Field label="경기 유형">
           <div className="flex rounded-xl border border-borderblue bg-card p-1 soft-card">
             <label className="flex-1">
               <input type="radio" name="type" value="match" defaultChecked className="peer hidden" />
-              <span className="block rounded-xl py-2.5 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">매치</span>
+              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">매치</span>
             </label>
             <label className="flex-1">
               <input type="radio" name="type" value="self" className="peer hidden" />
-              <span className="block rounded-xl py-2.5 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">자체전</span>
+              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">자체전</span>
             </label>
           </div>
         </Field>
 
         <OpponentField />
 
-        <section className="rounded-2xl border border-borderblue bg-card p-3.5 soft-card">
+        <section className="rounded-2xl border border-borderblue bg-card p-4 soft-card">
           <div className="mb-3 flex items-center gap-1.5 text-body font-bold text-fg">
             일정
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2">
               <label htmlFor="match-date" className="text-caption font-bold text-muted">날짜</label>
               <input id="match-date" name="match_date" type="date" required defaultValue={today} className="input schedule-native-input font-medium tabular-nums" />
@@ -67,7 +61,7 @@ export default function NewMatchPage() {
           <input name="youtube_url" type="url" placeholder="https://youtu.be/..." className="input" />
         </Field>
 
-        <ConfirmSubmit message="이 경기를 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-3.5 text-body-sm font-bold text-white">경기 등록</ConfirmSubmit>
+        <ConfirmSubmit message="이 경기를 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-4 text-body-sm font-bold text-white">경기 등록</ConfirmSubmit>
       </form>
     </div>
   );
@@ -76,7 +70,7 @@ export default function NewMatchPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 text-caption font-bold text-muted">{label}</div>
+      <div className="mb-2 text-caption font-bold text-muted">{label}</div>
       {children}
     </div>
   );

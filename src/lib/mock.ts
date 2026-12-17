@@ -2,7 +2,8 @@
 // 나중에 lib/data/* 의 실제 조회 함수로 교체.
 
 export type Position = "GK" | "DF" | "MF" | "FW";
-export type Role = "member" | "manager" | "admin";
+import type { Role } from "@/lib/roles";
+export type { Role };
 
 export const POSITION_LABEL: Record<Position, string> = {
   GK: "골키퍼",

@@ -4,6 +4,7 @@ import { getFormation } from "@/lib/data/formations";
 import { getGuests } from "@/lib/data/guests";
 import { getMyProfile } from "@/lib/data/auth";
 import { MatchFormation, type PoolPlayer } from "@/components/formation/match-formation";
+import { isManagerRole } from "@/lib/roles";
 
 export default async function MatchFormationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -17,7 +18,7 @@ export default async function MatchFormationPage({ params }: { params: Promise<{
     getMyProfile(),
   ]);
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
 
   const numOf = (mn: { uniform: string; number: number }[]) =>
     mn.find((n) => n.uniform === match.uniform)?.number ?? mn[0]?.number ?? null;

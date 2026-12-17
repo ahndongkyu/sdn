@@ -19,7 +19,7 @@ export default async function InactivePage() {
           이용이 필요하면 운영진에게 문의해주세요.
         </p>
         <form action={signOut} className="relative mt-7">
-          <button className="rounded-xl border border-navy-soft px-5 py-2.5 text-caption text-navy-muted">로그아웃</button>
+          <button className="rounded-xl border border-navy-soft px-5 py-3 text-caption text-navy-muted">로그아웃</button>
         </form>
       </div>
     </div>

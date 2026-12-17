@@ -4,6 +4,7 @@ import { getMyProfile } from "@/lib/data/auth";
 import { getMatchTalk } from "@/lib/data/comments";
 import { TalkView } from "@/components/match/talk-view";
 import { PageHeader } from "@/components/ui/page-header";
+import { isManagerRole } from "@/lib/roles";
 
 export default async function MatchCommentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +13,7 @@ export default async function MatchCommentPage({ params }: { params: Promise<{ i
 
   const myMemberId = (profile?.member_id as string | null) ?? null;
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
   const talk = await getMatchTalk(id, myMemberId);
 
   const score = match.score_for !== null ? ` · ${match.score_for} : ${match.score_against}` : "";

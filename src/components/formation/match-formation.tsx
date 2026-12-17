@@ -340,7 +340,7 @@ function QuarterTabs({ value, onChange }: { value: number; onChange: (q: number)
 function QuarterBadge({ count, target, onPitch = false }: { count: number; target: QuarterTarget; onPitch?: boolean }) {
   return <span style={{ background: quarterCountColor(count, target) }} className={onPitch
     ? "absolute -right-3 -top-2 flex h-4 min-w-5 items-center justify-center rounded-full border border-white/90 px-1 text-[9px] font-extrabold leading-none text-white"
-    : "flex h-[18px] min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-badge font-extrabold leading-none text-white"}>
+    : "flex h-[18px] min-w-6 shrink-0 items-center justify-center rounded-full px-2 text-badge font-extrabold leading-none text-white"}>
     <span aria-hidden>{count}Q</span><span className="sr-only">{count}쿼터 출전</span>
   </span>;
 }
@@ -409,7 +409,7 @@ function TeamSplitEditor({ pool, teams, disabled, saveStatus, onChange, onDone }
       <button type="button" disabled={disabled || pool.length < 2} onClick={auto} className="min-h-11 shrink-0 rounded-xl border border-line bg-sunken px-3 text-body-sm font-bold disabled:opacity-50">자동 나누기</button>
     </div>
     {pool.length === 0 ? <p className="text-body-sm text-muted">참석자를 등록하면 팀을 나눌 수 있어요.</p> :
-      <ul className="divide-y divide-line">{pool.map(p => <li key={p.id} className="flex items-center gap-2 py-1.5">
+      <ul className="divide-y divide-line">{pool.map(p => <li key={p.id} className="flex items-center gap-2 py-2">
         {p.position && <PositionBadge position={p.position} />}
         <span className="min-w-0 flex-1 truncate text-body-sm">{p.name}</span>
         <div className="flex shrink-0 gap-1" role="group" aria-label={`${p.name} 팀`}>

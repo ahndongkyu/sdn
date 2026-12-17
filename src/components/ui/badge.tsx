@@ -28,7 +28,7 @@ export function ResultBadge({ scoreFor, scoreAgainst, selfMatch, short }: { scor
 export function PositionBadge({ area, label }: { area: PositionArea; label?: string }) {
   const color = POSITION_BADGE[area];
   return (
-    <span className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-lg px-1.5 text-badge font-bold" style={{ background: color.bg, color: color.fg }}>
+    <span className="inline-flex h-5 min-w-[30px] shrink-0 items-center justify-center rounded-lg px-2 text-badge font-bold" style={{ background: color.bg, color: color.fg }}>
       {label ?? area}
     </span>
   );

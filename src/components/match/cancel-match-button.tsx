@@ -28,7 +28,7 @@ export function CancelMatchButton({ matchId, compact = false }: { matchId: strin
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`flex items-center justify-center rounded-xl border border-danger/40 text-danger ${compact ? "w-full py-2.5 text-caption font-medium" : "w-full py-2.5 text-body-sm font-medium"}`}>
+      <button type="button" onClick={() => setOpen(true)} className={`flex items-center justify-center rounded-xl border border-danger/40 text-danger ${compact ? "w-full py-3 text-caption font-medium" : "w-full py-3 text-body-sm font-medium"}`}>
         경기 취소
       </button>
 
@@ -52,7 +52,7 @@ export function CancelMatchButton({ matchId, compact = false }: { matchId: strin
                 {REASONS.map((reason) => {
                   const selected = reasonType === reason;
                   return (
-                    <button key={reason} type="button" onClick={() => { setReasonType(reason); setDetail(reason === "우천 취소" ? "우천 취소" : ""); }} className={`rounded-xl border px-3 py-2.5 text-body-sm font-bold ${selected ? "border-accent bg-tint text-accent" : "border-divider bg-sunken text-muted"}`}>
+                    <button key={reason} type="button" onClick={() => { setReasonType(reason); setDetail(reason === "우천 취소" ? "우천 취소" : ""); }} className={`rounded-xl border px-3 py-3 text-body-sm font-bold ${selected ? "border-accent bg-tint text-accent" : "border-divider bg-sunken text-muted"}`}>
                       {reason}
                     </button>
                   );
@@ -66,8 +66,8 @@ export function CancelMatchButton({ matchId, compact = false }: { matchId: strin
             </label>
 
             <div className="mt-6 flex gap-2">
-              <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-xl border border-divider py-3.5 text-body-sm font-bold text-muted">닫기</button>
-              <ConfirmSubmit message="경기를 취소 처리하시겠습니까? 취소 후에는 승무패와 참여 기록에 반영되지 않습니다." className="flex-1 rounded-xl border border-danger/50 bg-danger/[0.06] py-3.5 text-body-sm font-extrabold text-danger">취소 등록</ConfirmSubmit>
+              <button type="button" onClick={() => setOpen(false)} className="flex-1 rounded-xl border border-divider py-4 text-body-sm font-bold text-muted">닫기</button>
+              <ConfirmSubmit message="경기를 취소 처리하시겠습니까? 취소 후에는 승무패와 참여 기록에 반영되지 않습니다." className="flex-1 rounded-xl border border-danger/50 bg-danger/[0.06] py-4 text-body-sm font-extrabold text-danger">취소 등록</ConfirmSubmit>
             </div>
           </form>
         </div>

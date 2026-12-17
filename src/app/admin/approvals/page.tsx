@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { X } from "lucide-react";
 import { getApprovalMembers, getPendingProfiles, getLinkedMemberIds } from "@/lib/data/approvals";
 import { ApprovalRow } from "@/components/admin/approval-row";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default async function ApprovalsPage() {
   const [pending, members, linked] = await Promise.all([
@@ -21,14 +20,9 @@ export default async function ApprovalsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="mb-1 flex items-center gap-2">
-        <Link href="/more">
-          <X size={20} className="text-muted" />
-        </Link>
-        <h1 className="text-body font-medium">가입 승인 <span className="text-body-sm text-subtle">{pending.length}</span></h1>
-      </div>
+      <PageHeader back="/more" title={<>가입 승인 <span className="font-medium text-muted">{pending.length}</span></>} />
 
-      <p className="text-badge leading-relaxed text-muted">
+      <p className="text-body-sm text-muted">
         이름이 명단과 같으면 <span className="font-medium text-accent">연결 후보</span>를 먼저 확인하세요. 포지션·등번호·기존 참여 기록을 비교한 뒤 연결하고, 명단에 없거나 다른 동명이인일 때만 <span className="font-medium text-red">새 회원 등록</span>을 선택하세요.
       </p>
 
@@ -37,7 +31,7 @@ export default async function ApprovalsPage() {
           승인 대기 중인 회원이 없어요.
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {pending.map((p) => (
             <ApprovalRow key={p.id} profile={p} members={approvalMembers} />
           ))}

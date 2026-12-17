@@ -120,7 +120,7 @@ export function FormationBoard() {
           <button
             key={name}
             onClick={() => applyPreset(name)}
-            className={`shrink-0 rounded-3xl px-3 py-1.5 text-caption ${
+            className={`shrink-0 rounded-3xl px-3 py-2 text-caption ${
               preset === name ? "bg-win text-white" : "border border-line bg-card text-muted"
             }`}
           >
@@ -140,10 +140,10 @@ export function FormationBoard() {
 
       {/* 벤치 / 저장 */}
       <div className="flex gap-2">
-        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-body-sm">
+        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-3 text-body-sm">
           <Users size={16} /> 벤치 ({benchIds.length})
         </button>
-        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-2.5 text-body-sm">
+        <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line py-3 text-body-sm">
           <Save size={16} /> 저장
         </button>
       </div>

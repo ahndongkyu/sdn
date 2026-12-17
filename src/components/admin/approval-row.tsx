@@ -116,8 +116,8 @@ export function ApprovalRow({
   }
 
   return (
-    <div className="rounded-xl border border-divider bg-card soft-card p-3.5">
-      <div className="mb-2.5 flex items-center gap-2.5">
+    <div className="rounded-xl border border-divider bg-card soft-card p-4">
+      <div className="mb-3 flex items-center gap-3">
         <Avatar size={36} />
         <div className="flex-1">
           <div className="flex items-center gap-1.5 text-body-sm font-medium">
@@ -135,11 +135,11 @@ export function ApprovalRow({
       </div>
 
       {matches.length > 1 && (
-        <div className="mb-2 rounded-lg bg-sunken px-2.5 py-1.5 text-badge text-muted">동명이인 {matches.length}명 — 직접 선택하세요</div>
+        <div className="mb-2 rounded-lg bg-sunken px-3 py-2 text-badge text-muted">동명이인 {matches.length}명 — 직접 선택하세요</div>
       )}
 
       {connectedMatches.length > 0 && (
-        <div className="mb-2 flex items-start gap-1.5 rounded-lg border border-warn/30 bg-warn/10 px-2.5 py-2 text-badge leading-relaxed text-muted">
+        <div className="mb-2 flex items-start gap-1.5 rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-badge leading-relaxed text-muted">
           <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
           <span><b className="text-fg">{connectedMatches.map((m) => `${m.name} (${m.position1})`).join(", ")}</b> 회원은 이미 다른 카카오 계정과 연결돼 있어요. 같은 사람이라면 기존 계정 여부를 먼저 확인하세요.</span>
         </div>
@@ -157,15 +157,15 @@ export function ApprovalRow({
       </select>
 
       {selectedMember && (
-        <div className="rounded-xl border border-accent bg-tint/60 p-2.5">
-          <div className="flex items-center gap-2.5">
+        <div className="rounded-xl border border-accent bg-tint/60 p-3">
+          <div className="flex items-center gap-3">
             <Avatar size={34} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-body-sm font-bold text-fg">
                 <span>{selectedMember.name}</span>
-                <span className="rounded-full bg-card px-1.5 py-0.5 text-badge text-accent">{selectedMember.position1}</span>
+                <span className="rounded-full bg-card px-2 py-0.5 text-badge text-accent">{selectedMember.position1}</span>
                 {numbersLabel(selectedMember) && (
-                  <span className="rounded-full bg-card px-1.5 py-0.5 text-badge text-muted">{numbersLabel(selectedMember)}</span>
+                  <span className="rounded-full bg-card px-2 py-0.5 text-badge text-muted">{numbersLabel(selectedMember)}</span>
                 )}
               </div>
               <div className="mt-0.5 text-badge text-muted">기존 참여 {selectedMember.recordGames}경기</div>
@@ -178,27 +178,27 @@ export function ApprovalRow({
       <button
         disabled={!selectedMember || pending}
         onClick={() => setConfirmOpen(true)}
-        className="mt-2 flex w-full items-center justify-center rounded-lg bg-navy py-2.5 text-body-sm font-bold text-white disabled:opacity-40"
+        className="mt-2 flex w-full items-center justify-center rounded-lg bg-navy py-3 text-body-sm font-bold text-white disabled:opacity-40"
       >
         기존 회원으로 연결
       </button>
 
       {/* 또는 신규 등록 */}
-      <div className="my-2.5 flex items-center gap-2 text-badge text-faint">
+      <div className="my-3 flex items-center gap-2 text-badge text-faint">
         <span className="h-px flex-1 bg-divider" /> 명단에 없으면 <span className="h-px flex-1 bg-divider" />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <button
           disabled={pending || !profile.claimed_name}
           onClick={handleCreate}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-red py-2.5 text-body-sm font-bold text-white disabled:opacity-40"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-red py-3 text-body-sm font-bold text-white disabled:opacity-40"
         >
           <UserPlus size={15} /> {hasSameName ? "동명이인 신규 등록" : "새 회원 등록"}
         </button>
         <button
           disabled={pending}
           onClick={handleReject}
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-danger/40 py-2.5 text-body-sm font-bold text-danger disabled:opacity-40"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-danger/40 py-3 text-body-sm font-bold text-danger disabled:opacity-40"
         >
           <X size={15} /> 가입 거절
         </button>
@@ -217,12 +217,12 @@ export function ApprovalRow({
             </div>
 
             <div className="mt-5 rounded-xl border border-divider bg-sunken px-3 py-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <Avatar size={34} />
                 <div className="min-w-0 flex-1 text-body-sm font-bold text-fg">
                   {selectedMember.name}
-                  <span className="mx-1.5 text-subtle">·</span>{selectedMember.position1}
-                  {numbersLabel(selectedMember) && <><span className="mx-1.5 text-subtle">·</span>{numbersLabel(selectedMember)}</>}
+                  <span className="mx-2 text-subtle">·</span>{selectedMember.position1}
+                  {numbersLabel(selectedMember) && <><span className="mx-2 text-subtle">·</span>{numbersLabel(selectedMember)}</>}
                 </div>
               </div>
             </div>
@@ -230,8 +230,8 @@ export function ApprovalRow({
             <p className="mt-1 text-badge leading-4 text-subtle">기존 회원 명단과 경기 기록은 그대로 유지돼요.</p>
 
             <div className="mt-6 flex gap-2">
-              <button type="button" disabled={pending} onClick={() => setConfirmOpen(false)} className="flex-1 rounded-xl border border-divider py-3.5 text-body-sm font-bold text-muted disabled:opacity-40">취소</button>
-              <button type="button" disabled={pending} onClick={handleConfirmLink} className="flex-1 rounded-xl bg-navy py-3.5 text-body-sm font-extrabold text-white disabled:opacity-40">{pending ? "연결 중…" : "연결 확정"}</button>
+              <button type="button" disabled={pending} onClick={() => setConfirmOpen(false)} className="flex-1 rounded-xl border border-divider py-4 text-body-sm font-bold text-muted disabled:opacity-40">취소</button>
+              <button type="button" disabled={pending} onClick={handleConfirmLink} className="flex-1 rounded-xl bg-navy py-4 text-body-sm font-extrabold text-white disabled:opacity-40">{pending ? "연결 중…" : "연결 확정"}</button>
             </div>
           </div>
         </div>

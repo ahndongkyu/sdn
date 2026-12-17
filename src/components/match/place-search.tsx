@@ -80,7 +80,7 @@ export function PlaceSearch({
   }
 
   return (
-    <div className={variant === "section" ? "rounded-2xl border border-borderblue bg-card p-3.5 soft-card" : "space-y-2"}>
+    <div className={variant === "section" ? "rounded-2xl border border-borderblue bg-card p-4 soft-card" : "space-y-2"}>
       <input type="hidden" name="place" value={unspecified ? "" : place} />
       <input type="hidden" name="place_address" value={unspecified ? "" : address} />
       <input type="hidden" name="place_lat" value={unspecified ? "" : coords?.lat ?? ""} />
@@ -94,7 +94,7 @@ export function PlaceSearch({
               type="button"
               aria-pressed={unspecified}
               onClick={() => setUnspecified((value) => !value)}
-              className={`rounded-xl border px-2.5 py-1.5 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+              className={`rounded-xl border px-3 py-2 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
             >
               장소 미정
             </button>

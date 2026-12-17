@@ -23,9 +23,9 @@ export function PositionSelect({ position1, position2 }: { position1?: string; p
   const details = DETAIL[p1] ?? [];
 
   return (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-2 gap-3">
       <div>
-        <div className="mb-1.5 text-caption text-muted">주 포지션</div>
+        <div className="mb-2 text-caption text-muted">주 포지션</div>
         <select
           name="position1"
           value={p1}
@@ -36,7 +36,7 @@ export function PositionSelect({ position1, position2 }: { position1?: string; p
         </select>
       </div>
       <div>
-        <div className="mb-1.5 text-caption text-muted">상세 포지션 {details.length === 0 && <span className="text-faint">(없음)</span>}</div>
+        <div className="mb-2 text-caption text-muted">상세 포지션 {details.length === 0 && <span className="text-faint">(없음)</span>}</div>
         <select
           name="position2"
           value={p2}

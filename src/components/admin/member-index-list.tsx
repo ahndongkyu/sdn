@@ -76,12 +76,12 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
         } />
       </div>
 
-      <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2.5">
+      <div className="mb-3 flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-3">
         <Search size={15} className="text-subtle" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 검색" className="min-w-0 flex-1 bg-transparent text-body-sm outline-none placeholder:text-subtle" />
       </div>
 
-      <div className="mb-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="mb-3 flex gap-1.5 overflow-x-auto no-scrollbar">
         {POSITIONS.map((value) => {
           const active = position === value;
           const label = value === "all" ? "전체 포지션" : value;
@@ -90,7 +90,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               key={value}
               type="button"
               onClick={() => setPosition(value)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-badge font-bold ${active ? "border-navy bg-navy text-white" : "border-divider bg-card text-muted"}`}
+              className={`shrink-0 rounded-full border px-3 py-2 text-badge font-bold ${active ? "border-navy bg-navy text-white" : "border-divider bg-card text-muted"}`}
             >
               {label}
             </button>
@@ -106,7 +106,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               key={filter.value}
               type="button"
               onClick={() => setLinkFilter(filter.value)}
-              className={`rounded-lg px-2.5 py-1.5 text-badge font-bold ${active ? "bg-tint text-accent" : "bg-sunken text-subtle"}`}
+              className={`rounded-lg px-3 py-2 text-badge font-bold ${active ? "bg-tint text-accent" : "bg-sunken text-subtle"}`}
             >
               {filter.label}
             </button>
@@ -121,15 +121,15 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
           ) : (
             groups.map(([c, list]) => (
               <div key={c}>
-                <div data-cho={c} className="sticky top-0 z-[1] border-b border-divider bg-sunken px-3.5 py-1 text-badge font-bold text-subtle">{c}</div>
+                <div data-cho={c} className="sticky top-0 z-[1] border-b border-divider bg-sunken px-4 py-1 text-badge font-bold text-subtle">{c}</div>
                 {list.map((m) => {
                   const badge = POSITION_BADGE[m.position1];
                   return (
-                    <Link key={m.id} href={`/members/${m.id}/edit`} className="flex items-center gap-2.5 border-b border-divider px-3.5 py-2.5 last:border-b-0">
+                    <Link key={m.id} href={`/members/${m.id}/edit`} className="flex items-center gap-3 border-b border-divider px-4 py-3 last:border-b-0">
                       <span className="shrink-0 rounded-lg px-2 py-0.5 text-badge" style={{ background: badge.bg, color: badge.fg }}>{m.position1}</span>
                       <div className="flex min-w-0 flex-1 items-center gap-1.5 text-body-sm font-medium">
                         <span className="truncate">{m.name}</span>
-                        {m.role === "manager" && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-badge font-bold text-accent-strong">{m.title ?? "운영진"}</span>}
+                        {m.title && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{m.title}</span>}
                       </div>
                       <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-badge font-bold ${m.kakaoLinked ? "bg-tint text-accent" : "border border-divider bg-card text-subtle"}`}>
                         {m.kakaoLinked ? <Link2 size={11} /> : <Link2Off size={11} />}

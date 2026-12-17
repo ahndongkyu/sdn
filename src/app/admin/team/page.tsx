@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { X, Shirt, Calendar, Users } from "lucide-react";
+import { Shirt, Calendar, Users } from "lucide-react";
 import { getMembers } from "@/lib/data/members";
+import { PageHeader } from "@/components/ui/page-header";
 
 const UNIFORMS = [
   { name: "빨검", color: "#dc2f3c", border: false },
@@ -11,16 +11,11 @@ const UNIFORMS = [
 
 export default async function TeamSettingsPage() {
   const members = await getMembers();
-  const managers = members.filter((m) => m.role === "manager").length;
+  const managers = members.filter((m) => m.role === "manager" || m.role === "operator").length;
 
   return (
     <div className="space-y-5">
-      <div className="mb-1 flex items-center gap-2">
-        <Link href="/more">
-          <X size={20} className="text-muted" />
-        </Link>
-        <h1 className="text-body font-medium">팀 설정</h1>
-      </div>
+      <PageHeader back="/more" title="팀 설정" />
 
       {/* 팀 정보 */}
       <div className="hero-card rounded-2xl p-4 text-white">
@@ -40,10 +35,10 @@ export default async function TeamSettingsPage() {
 
       {/* 유니폼 */}
       <div>
-        <h2 className="mb-2.5 text-body-sm text-muted">유니폼</h2>
-        <div className="grid grid-cols-2 gap-2.5">
+        <h2 className="mb-3 text-body-sm text-muted">유니폼</h2>
+        <div className="grid grid-cols-2 gap-3">
           {UNIFORMS.map((u) => (
-            <div key={u.name} className="flex items-center gap-2.5 rounded-xl border border-divider bg-card px-3 py-2.5">
+            <div key={u.name} className="flex items-center gap-3 rounded-xl border border-divider bg-card px-3 py-3">
               <span className="h-7 w-7 rounded-full" style={u.border ? { background: "#fff", border: `2px solid ${u.color}` } : { background: u.color }} />
               <span className="text-body-sm">{u.name}</span>
             </div>

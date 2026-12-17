@@ -23,7 +23,7 @@ export function MatchTimeField({ defaultTime }: { defaultTime?: string | null })
           type="button"
           aria-pressed={unspecified}
           onClick={() => setUnspecified((value) => !value)}
-          className={`h-11 shrink-0 rounded-xl border px-2.5 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+          className={`h-11 shrink-0 rounded-xl border px-3 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
         >
           시간 미정
         </button>

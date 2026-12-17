@@ -27,7 +27,7 @@ export function MemberList({ members }: { members: MemberRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 rounded-xl border border-divider bg-card px-3 py-2.5">
+      <div className="flex items-center gap-2 rounded-xl border border-divider bg-card px-3 py-3">
         <Search size={16} className="text-subtle" />
         <input
           value={q}
@@ -52,7 +52,7 @@ export function MemberList({ members }: { members: MemberRow[] }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-body font-bold text-fg">{m.name}</span>
-                        {m.role === "manager" && <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">운영진</span>}
+                        {m.title && <span className="inline-flex h-[22px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{m.title}</span>}
                       </div>
                       <div className="text-caption text-muted">
                         {m.position2 ? `${m.position2} · ${DETAIL_POSITION_LABEL[m.position2] ?? ""}`.replace(/ · $/, "") : "상세 포지션 미설정"}

@@ -9,14 +9,16 @@ import { getPendingCount } from "@/lib/data/approvals";
 import { signOut } from "@/lib/actions/auth";
 import { Avatar } from "@/components/ui/avatar";
 import { appVersion } from "@/lib/app-version";
+import { ROLE_LABEL, isManagerRole, type Role } from "@/lib/roles";
 
 export default async function MorePage() {
   const profile = await getMyProfile();
   const member = (profile?.members ?? null) as
     | { id: string; name: string; role: string; position1?: string; title?: string | null }
     | null;
-  const isManager = member?.role === "manager" || member?.role === "admin";
-  const isAdmin = member?.role === "admin";
+  const isManager = isManagerRole(member?.role);
+  // 내 카드에는 직책이 있으면 직책, 없으면 권한을 보여준다
+  const myBadge = member?.title ?? (isManager ? ROLE_LABEL[member!.role as Role] : null);
   const [members, pendingCount] = await Promise.all([getMembers(), isManager ? getPendingCount() : Promise.resolve(0)]);
 
   return (
@@ -26,7 +28,7 @@ export default async function MorePage() {
       {/* 프로필 미니 */}
       <Link
         href={member ? `/members/${member.id}` : "/more"}
-        className="profile-card flex items-center gap-3 rounded-xl p-3.5"
+        className="profile-card flex items-center gap-3 rounded-xl p-4"
       >
         <Avatar size={46} onDark />
         <div className="relative flex-1">
@@ -37,7 +39,7 @@ export default async function MorePage() {
             {member ? `${member.position1} · SDN` : "프로필 미연결"}
           </div>
         </div>
-        {member?.role === "manager" && <span className="rounded-xl bg-accent px-2.5 py-0.5 text-badge font-bold text-white">{member.title ?? "운영진"}</span>}
+        {myBadge && <span className="relative rounded-xl bg-accent px-3 py-0.5 text-badge font-bold text-white">{myBadge}</span>}
       </Link>
 
       {/* 일반 메뉴 */}
@@ -58,8 +60,8 @@ export default async function MorePage() {
             <Row icon={<UserCheck size={20} className="text-red" />} label="가입 승인" href="/admin/approvals" right={pendingCount > 0 ? `${pendingCount}명 대기` : undefined} dot={pendingCount > 0} />
             <Row icon={<CalendarPlus size={20} className="text-red" />} label="매치 관리" href="/matches" />
             <Row icon={<UserPlus size={20} className="text-red" />} label="회원 관리" href="/admin/members" />
-            <Row icon={<Settings size={20} className="text-red" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last={!isAdmin} />
-            {isAdmin && <Row icon={<Shield size={20} className="text-red" />} label="운영진 관리" href="/admin/managers" last />}
+            <Row icon={<Shield size={20} className="text-red" />} label="운영진 관리" href="/admin/managers" />
+            <Row icon={<Settings size={20} className="text-red" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last />
           </div>
         </div>
       )}

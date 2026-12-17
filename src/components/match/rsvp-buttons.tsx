@@ -29,7 +29,7 @@ export function RsvpButtons({ matchId, current }: { matchId: string; current: St
                 toast(result.ok ? `${o.label}(으)로 체크됐어요` : result.message);
               })
             }
-            className="flex-1 rounded-xl py-2.5 text-body-sm font-bold disabled:opacity-60"
+            className="flex-1 rounded-xl py-3 text-body-sm font-bold disabled:opacity-60"
             style={
               active
                 ? { background: o.activeBg, color: "#fff" }

@@ -5,11 +5,12 @@ import { getNotices } from "@/lib/data/notices";
 import { getMyProfile } from "@/lib/data/auth";
 import { formatDateKo } from "@/lib/format";
 import { noticePlainText } from "@/lib/notice-content";
+import { isManagerRole } from "@/lib/roles";
 
 export default async function NoticesPage() {
   const [notices, profile] = await Promise.all([getNotices(), getMyProfile()]);
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
 
   return (
     <div className="space-y-4">

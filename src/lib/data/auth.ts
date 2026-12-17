@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { isManagerRole, isOperatorRole } from "@/lib/roles";
 
 // cache(): 한 요청(레이아웃+페이지 등) 안에서 중복 호출돼도 실제 조회는 1회만
 export const getCurrentUser = cache(async () => {
@@ -27,18 +28,18 @@ export const getMyProfile = cache(async () => {
   return data;
 });
 
-// 현재 사용자가 운영진(manager/admin)인지
-export const isManager = cache(async () => {
+// 활성 회원의 권한 (비활성·미연결이면 null)
+export const getMyRole = cache(async () => {
   const profile = await getMyProfile();
   const member = profile?.members as { role?: string; status?: string } | null;
-  const role = member?.status === "active" ? member.role : null;
-  return role === "manager" || role === "admin";
+  return member?.status === "active" ? (member.role ?? null) : null;
 });
 
-// 현재 사용자가 관리자(admin)인지
-export const isAdmin = cache(async () => {
-  const profile = await getMyProfile();
-  const member = profile?.members as { role?: string; status?: string } | null;
-  const role = member?.status === "active" ? member.role : null;
-  return role === "admin";
-});
+// 운영진 이상 (manager/operator/admin)
+export const isManager = cache(async () => isManagerRole(await getMyRole()));
+
+// 운영자 이상 (operator/admin)
+export const isOperator = cache(async () => isOperatorRole(await getMyRole()));
+
+// 관리자(admin)
+export const isAdmin = cache(async () => (await getMyRole()) === "admin");

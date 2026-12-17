@@ -3,11 +3,12 @@ import { UserPlus } from "lucide-react";
 import { getMembers } from "@/lib/data/members";
 import { getMyProfile } from "@/lib/data/auth";
 import { MemberList } from "@/components/member/member-list";
+import { isManagerRole } from "@/lib/roles";
 
 export default async function MembersPage() {
   const [members, profile] = await Promise.all([getMembers(), getMyProfile()]);
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
 
   const roster = members;
 

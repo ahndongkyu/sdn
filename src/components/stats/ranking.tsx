@@ -34,7 +34,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
           <button
             key={tb.label}
             onClick={() => setTab(i)}
-            className={`shrink-0 rounded-3xl px-3.5 py-1.5 text-caption font-medium ${i === tab ? "bg-accent text-white" : "border border-divider bg-card text-muted"}`}
+            className={`shrink-0 rounded-3xl px-4 py-2 text-caption font-medium ${i === tab ? "bg-accent text-white" : "border border-divider bg-card text-muted"}`}
           >
             {tb.label}
           </button>
@@ -66,7 +66,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
             <div className="flex gap-2">
               {[second, third].map((s, i) =>
                 s ? (
-                  <div key={s.id} className="soft-card flex flex-1 items-center gap-2.5 rounded-xl border border-divider bg-card p-2.5">
+                  <div key={s.id} className="soft-card flex flex-1 items-center gap-3 rounded-xl border border-divider bg-card p-3">
                     <Disc s={s} size={38} font={12} rank={i + 2} borderClass="border-card" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-body-sm font-bold leading-tight">{s.name}</div>
@@ -90,11 +90,11 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
                 <span className="text-caption font-bold text-muted">전체 랭킹</span>
                 <span className="text-badge text-subtle">{ranked.length}명</span>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {rest.map((s, i) => {
                   const c = POSITION_COLOR[s.position1];
                   return (
-                    <div key={s.id} className="relative flex items-center gap-2.5 overflow-hidden rounded-xl border border-divider bg-card px-3 py-2">
+                    <div key={s.id} className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-divider bg-card px-3 py-2">
                       <span className="absolute inset-y-0 left-0 rounded-xl bg-sunken" style={{ width: `${(t.get(s) / listMax) * 100}%` }} aria-hidden />
                       <span className="relative w-4 shrink-0 text-center text-caption font-extrabold text-subtle tabular-nums">{i + 4}</span>
                       <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-badge font-extrabold tracking-tight text-white" style={{ background: c }}>{posText(s)}</span>

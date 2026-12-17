@@ -19,7 +19,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
         <SeasonSelector seasons={seasonList()} current={season} />
       </div>
 
-      <Link href={`/stats/recap?season=${season}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-3.5 text-body-sm font-bold soft-card">
+      <Link href={`/stats/recap?season=${season}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-line bg-card px-4 text-body-sm font-bold soft-card">
         <Trophy size={16} className="text-accent" aria-hidden /> <span className="flex-1">{season} 시즌 결산 · 내 시즌 카드</span> <ChevronRight size={16} className="text-subtle" aria-hidden />
       </Link>
 

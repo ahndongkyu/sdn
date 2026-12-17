@@ -79,7 +79,7 @@ export function AppUpdateBanner() {
       role="status"
       aria-live="polite"
     >
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#14213d] px-3.5 py-3 shadow-[0_14px_30px_-14px_rgba(20,33,61,0.8)]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#14213d] px-4 py-3 shadow-[0_14px_30px_-14px_rgba(20,33,61,0.8)]">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#55d6b6]/15 text-[#6ee4c7]">
             <RefreshCw size={18} className={isUpdating ? "animate-spin" : ""} />
@@ -87,7 +87,7 @@ export function AppUpdateBanner() {
           <div className="min-w-0 flex-1">
             <div className="text-body-sm font-bold text-white">{message}</div>
             {isUpdating ? (
-              <div className="mt-1.5 flex items-center gap-2">
+              <div className="mt-2 flex items-center gap-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
                   <div className="h-full rounded-full bg-[#55d6b6] transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
                 </div>

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Save, X } from "lucide-react";
+import { Save } from "lucide-react";
 import { getNotice } from "@/lib/data/notices";
 import { updateNotice } from "@/lib/actions/notices";
 import { noticeContentHtml, noticePlainText } from "@/lib/notice-content";
 import { NoticeEditor } from "@/components/notice/notice-editor";
+import { PageHeader } from "@/components/ui/page-header";
 
 export default async function EditNoticePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,15 +15,7 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <Link href={`/notices/${id}`} aria-label="수정 취소" className="flex h-9 w-9 items-center justify-center rounded-full bg-card text-muted soft-card">
-          <X size={18} />
-        </Link>
-        <div>
-          <h1 className="text-title-3 font-bold text-fg">공지 수정</h1>
-          <p className="mt-0.5 text-badge text-subtle">등록된 공지 내용을 수정하세요</p>
-        </div>
-      </div>
+      <PageHeader back={`/notices/${id}`} close backLabel="수정 취소" title="공지 수정" />
 
       <form action={updateNotice} className="space-y-4">
         <input type="hidden" name="id" value={id} />
@@ -36,7 +28,7 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
             required
             maxLength={100}
             defaultValue={notice.title}
-            className="w-full rounded-2xl border border-borderblue bg-card px-4 py-3.5 text-title-3 font-bold text-fg outline-none soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
+            className="w-full rounded-2xl border border-borderblue bg-card px-4 py-4 text-title-3 font-bold text-fg outline-none soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
           />
         </div>
 
@@ -45,7 +37,7 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
           <NoticeEditor initialContent={initialContent} initialCharacters={noticePlainText(notice.content).length} />
         </div>
 
-        <button className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-body-sm font-bold text-white">
+        <button className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 text-body-sm font-bold text-white">
           <Save size={16} /> 수정 내용 저장
         </button>
         <p className="text-center text-badge text-subtle">공지 수정 시 별도의 푸시 알림은 발송되지 않습니다</p>

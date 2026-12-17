@@ -33,13 +33,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       )} />
 
       <section className="profile-card rounded-2xl px-4 py-5 text-center text-white">
-        <div className="mx-auto mb-2.5 flex justify-center">
+        <div className="mx-auto mb-3 flex justify-center">
           <Avatar size={64} onDark />
         </div>
         <div className="text-title-2 font-bold">{m.name}</div>
         {m.nickname && <div className="text-caption text-navy-muted">@{m.nickname}</div>}
-        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-          {m.role === "manager" && <span className="inline-flex h-[22px] items-center rounded-full bg-accent px-2 text-badge font-bold">운영진{m.title ? ` · ${m.title}` : ""}</span>}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+          {m.title && <span className="inline-flex h-[22px] items-center rounded-full bg-accent px-2 text-badge font-bold">{m.title}</span>}
           <span className="inline-flex h-[22px] items-center rounded-full px-2 text-badge font-bold" style={{ background: badge.bg, color: badge.fg }}>
             {m.position1} {POSITION_LABEL[m.position1]}
           </span>

@@ -15,6 +15,7 @@ import { VideoButton } from "@/components/match/video-button";
 import { ParticipantGrid } from "@/components/match/participant-grid";
 import { MatchCode } from "@/components/match/match-code";
 import { Badge, ResultBadge } from "@/components/ui/badge";
+import { isManagerRole } from "@/lib/roles";
 
 export default async function MatchDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +32,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   ]);
   const myMemberId = (profile?.member_id as string | null) ?? null;
   const role = (profile?.members as { role?: string } | null)?.role;
-  const isManager = role === "manager" || role === "admin";
+  const isManager = isManagerRole(role);
   const myStatus = myMemberId ? await getMyAttendance(id, myMemberId) : "undecided";
   const guests = await getGuests(id);
   const talkCount = await getMatchTalkCount(id);
@@ -119,7 +120,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
         <div className="flex items-center justify-center gap-4">
           <div className="text-center">
-            <div className="brand-logo mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold">{isSelf ? "A" : "SDN"}</div>
+            <div className="brand-logo mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold">{isSelf ? "A" : "SDN"}</div>
             <div className="text-caption font-bold text-fg">{isSelf ? "A팀" : "SDN"}</div>
           </div>
           {past && match.score_for !== null ? (
@@ -128,7 +129,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             <span className="text-title-3 font-bold text-faint">VS</span>
           )}
           <div className="text-center">
-            <div className={`mx-auto mb-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-b text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
+            <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-b text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
             <div className="text-caption font-bold text-muted">{isSelf ? "B팀" : match.opponent}</div>
           </div>
         </div>

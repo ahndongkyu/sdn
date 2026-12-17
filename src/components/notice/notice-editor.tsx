@@ -98,7 +98,7 @@ export function NoticeEditor({ initialContent = "", initialCharacters = 0 }: { i
         className="notice-editor min-h-[260px] px-4 py-4 text-body-sm leading-7 text-copy outline-none"
       />
       <input type="hidden" name="content" value={content} />
-      <div className="flex items-center justify-between border-t border-divider px-3.5 py-2 text-badge text-subtle">
+      <div className="flex items-center justify-between border-t border-divider px-4 py-2 text-badge text-subtle">
         <span>굵기와 제목 크기는 상세 화면에도 그대로 적용됩니다</span>
         <span className="tabular-nums">{characters.toLocaleString()}자</span>
       </div>

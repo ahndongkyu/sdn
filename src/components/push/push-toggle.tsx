@@ -82,7 +82,7 @@ export function PushToggle() {
   }
 
   return (
-    <div className="flex items-center gap-3 px-3.5 py-3">
+    <div className="flex items-center gap-3 px-4 py-3">
       <Bell size={19} className="text-blue" />
       <div className="flex-1">
         <div className="text-body-sm">푸시 알림</div>

@@ -216,7 +216,7 @@ function UpcomingRow({ match: m, code, featured }: { match: MatchRow; code: stri
   }
 
   return (
-    <Link href={`/matches/${m.id}`} className="next-match-card tap block min-h-[148px] p-4.5">
+    <Link href={`/matches/${m.id}`} className="next-match-card tap block min-h-[148px] p-5">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-[22px] items-center rounded-full bg-accent px-2 text-badge font-bold text-white">
@@ -363,7 +363,7 @@ function PeriodPicker({
               const count = monthCounts.get(value) ?? 0;
               const active = monthValue === selectedMonth;
               return (
-                <button key={value} type="button" onClick={() => onSelectMonth(monthValue)} className={`relative rounded-xl border py-2.5 text-center ${active ? "border-accent bg-accent text-white btn-glow" : "border-divider bg-sunken text-fg"}`}>
+                <button key={value} type="button" onClick={() => onSelectMonth(monthValue)} className={`relative rounded-xl border py-3 text-center ${active ? "border-accent bg-accent text-white btn-glow" : "border-divider bg-sunken text-fg"}`}>
                   <span className="block text-body-sm font-extrabold">{value}월</span>
                   <span className={`mt-0.5 block text-badge font-medium ${active ? "text-white/70" : "text-subtle"}`}>{count}경기</span>
                   {active && <Check size={11} className="absolute right-1.5 top-1.5" />}

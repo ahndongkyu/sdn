@@ -34,7 +34,7 @@ export function Toaster() {
       role="status"
       aria-live="polite"
     >
-      <div className="toast-box flex items-center gap-2 rounded-full px-4 py-2.5 text-body-sm font-medium shadow-lg">
+      <div className="toast-box flex items-center gap-2 rounded-full px-4 py-3 text-body-sm font-medium shadow-lg">
         <Check size={15} className="text-win" />
         {msg}
       </div>

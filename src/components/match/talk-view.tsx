@@ -63,23 +63,23 @@ export function TalkView({
       {/* 운영진 코멘트 (게시글) */}
       {talk.post && !editing ? (
         <section className="rounded-2xl border border-line bg-card soft-card p-4">
-          <div className="mb-2.5 flex items-center gap-2.5">
+          <div className="mb-3 flex items-center gap-3">
             <div className="brand-logo flex h-9 w-9 items-center justify-center rounded-xl text-[9px] font-bold">SDN</div>
             <div className="flex-1">
               <div className="flex items-center gap-1.5 text-body-sm font-bold">
-                운영진 <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-badge font-bold text-accent-strong">공식</span>
+                운영진 <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">공식</span>
               </div>
               <div className="text-badge text-subtle">{formatDateKo(talk.post.createdAt.slice(0, 10)).short} · 경기 총평</div>
             </div>
             {isManager && (
               <div className="flex gap-1">
-                <button onClick={() => { setPostText(talk.post!.body); setEditing(true); }} className="rounded-lg border border-line p-1.5 text-muted"><Pencil size={13} /></button>
-                <button onClick={removePost} className="rounded-lg border border-line p-1.5 text-danger"><Trash2 size={13} /></button>
+                <button onClick={() => { setPostText(talk.post!.body); setEditing(true); }} className="rounded-lg border border-line p-2 text-muted"><Pencil size={13} /></button>
+                <button onClick={removePost} className="rounded-lg border border-line p-2 text-danger"><Trash2 size={13} /></button>
               </div>
             )}
           </div>
           <div className="whitespace-pre-line text-body-sm leading-relaxed text-fg">{talk.post.body}</div>
-          <div className="mt-3 flex items-center gap-4 border-t border-divider pt-2.5">
+          <div className="mt-3 flex items-center gap-4 border-t border-divider pt-3">
             <LikeBtn matchId={matchId} target="post" targetId={talk.post.id} likes={talk.post.likes} liked={talk.post.likedByMe} disabled={!canComment} />
             <span className="flex items-center gap-1.5 text-body-sm font-bold text-muted"><MessageCircle size={15} /> {talk.commentCount}</span>
           </div>
@@ -116,7 +116,7 @@ export function TalkView({
               onChange={(e) => setNewC(e.target.value)}
               onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(null, newC, () => setNewC("")); }}
               placeholder="댓글 달기…"
-              className="flex-1 rounded-full border border-line bg-sunken px-4 py-2.5 text-body-sm outline-none"
+              className="flex-1 rounded-full border border-line bg-sunken px-4 py-3 text-body-sm outline-none"
             />
             <button onClick={() => submitComment(null, newC, () => setNewC(""))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Send size={15} /></button>
           </div>
@@ -125,7 +125,7 @@ export function TalkView({
         {talk.comments.length === 0 ? (
           <div className="py-6 text-center text-caption text-faint">첫 댓글을 남겨보세요.</div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {talk.comments.map((c) => (
               <div key={c.id}>
                 <CommentItem c={c} matchId={matchId} canComment={canComment} onReply={() => { setReplyTo(replyTo === c.id ? null : c.id); setReplyText(""); }} onDelete={c.authorId === myMemberId ? () => removeComment(c.id) : undefined} />
@@ -135,14 +135,14 @@ export function TalkView({
                   </div>
                 ))}
                 {replyTo === c.id && canComment && (
-                  <div className="ml-9 mt-2.5 flex items-center gap-2">
+                  <div className="ml-9 mt-3 flex items-center gap-2">
                     <input
                       autoFocus
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(c.id, replyText, () => setReplyText("")); }}
                       placeholder={`${c.authorName}에게 답글…`}
-                      className="flex-1 rounded-full border border-line bg-sunken px-3.5 py-2 text-body-sm outline-none"
+                      className="flex-1 rounded-full border border-line bg-sunken px-4 py-2 text-body-sm outline-none"
                     />
                     <button onClick={() => setReplyTo(null)} className="text-subtle"><X size={16} /></button>
                     <button onClick={() => submitComment(c.id, replyText, () => setReplyText(""))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Send size={13} /></button>
@@ -165,17 +165,17 @@ function CommentItem({
   const color = POSITION_COLOR[c.position1 as Position] ?? "#889";
   const size = reply ? "h-6.5 w-6.5 text-[9px]" : "h-[30px] w-[30px] text-badge";
   return (
-    <div className="flex gap-2.5">
+    <div className="flex gap-3">
       <span className={`flex ${size} shrink-0 items-center justify-center rounded-full font-bold text-white`} style={{ background: color, height: reply ? 26 : 30, width: reply ? 26 : 30 }}>
         {c.authorName.slice(0, 1)}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1 text-body-sm font-bold">
           {c.authorName}
-          {c.isManagerAuthor && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-1.5 text-badge font-bold text-accent-strong">{c.title ?? "운영진"}</span>}
+          {c.isManagerAuthor && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{c.title ?? "운영진"}</span>}
         </div>
         <div className="mt-0.5 whitespace-pre-line text-body-sm leading-snug text-fg">{c.body}</div>
-        <div className="mt-1.5 flex items-center gap-3.5 text-badge text-subtle">
+        <div className="mt-2 flex items-center gap-4 text-badge text-subtle">
           <span>{timeago(c.createdAt)}</span>
           <LikeBtn matchId={matchId} target="comment" targetId={c.id} likes={c.likes} liked={c.likedByMe} disabled={!canComment} small />
           {!reply && canComment && <button onClick={onReply} className="font-bold text-subtle">답글</button>}

@@ -92,7 +92,7 @@ export default async function HomePage() {
           <ResultBadge scoreFor={last.score_for} scoreAgainst={last.score_against} selfMatch={last.type === "self"} short />
           <span className="min-w-0 flex-1 truncate text-body font-bold text-fg">
             {last.type === "self" ? "자체전" : `vs ${last.opponent}`}
-            <span className="ml-1.5 text-caption font-medium text-muted">{formatDateKo(last.match_date).short}</span>
+            <span className="ml-2 text-caption font-medium text-muted">{formatDateKo(last.match_date).short}</span>
           </span>
           <span className="text-title-3 font-extrabold tabular-nums text-fg">{last.score_for ?? "-"} : {last.score_against ?? "-"}</span>
           <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
