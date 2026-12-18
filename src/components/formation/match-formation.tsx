@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, Share2, SlidersHorizontal } from "lucide-react";
 import { publishFormation, saveFormation } from "@/lib/actions/formations";
 import type { FormationLayout } from "@/lib/data/formations";
-import { autoSplit, effectiveLineup, PRESETS, QUARTERS, quarterCounts, quarterTarget, readFormation, serializeFormation, teamPool, TEAMS, updateLineup, withTeams, type Formation, type LineupDraft, type PlayerPosition, type PoolPlayer, type QuarterLineup, type QuarterTarget, type TeamKey } from "@/lib/formation-layout";
+import { autoSplit, effectiveLineup, initialEditQuarter, PRESETS, QUARTERS, quarterCounts, quarterTarget, readFormation, serializeFormation, teamPool, TEAMS, updateLineup, withTeams, type Formation, type LineupDraft, type PlayerPosition, type PoolPlayer, type QuarterLineup, type QuarterTarget, type TeamKey } from "@/lib/formation-layout";
 import { LINEUP_POSITION_COLORS, quarterCountColor, slotArea } from "@/lib/lineup-colors";
 import { createLineupImage } from "@/lib/lineup-image";
 import { toast } from "@/lib/toast";
@@ -54,8 +54,9 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
   const teamKey: TeamKey = team === "split" ? "A" : team;
   const pool = teamPool(formation, allPool, teamKey, selfMatch);
   const draft = formation[teamKey];
-  const [quarter, setQuarter] = useState<number | "base">(isManager ? "base" : 1);
-  const [expanded, setExpanded] = useState(false);
+  // 기본을 비우고 쿼터별로만 짰다면 운영진도 그 쿼터부터 보여준다
+  const [quarter, setQuarter] = useState<number | "base">(() => isManager ? initialEditQuarter(draft) : 1);
+  const [expanded, setExpanded] = useState(() => isManager && initialEditQuarter(draft) !== "base");
   // 탭 배치: 대기 선수 또는 구장 자리를 먼저 고르고, 다음 탭으로 넣기·교체·자리 바꾸기
   const [picked, setPicked] = useState<{ type: "bench"; id: string } | { type: "slot"; slot: number } | null>(null);
   const [shareOpen, setShareOpen] = useState(false);

@@ -4,7 +4,7 @@ import { ArrowLeft, Play, Shirt, Pencil, Calendar, MapPin, MessageCircle, Chevro
 import { getCancelReasonLabel, getMatch, getMatches, getMatchAttendances, getMatchGoals, getMyAttendance, isPast } from "@/lib/data/matches";
 import { getMatchTalkCount } from "@/lib/data/comments";
 import { getMembers } from "@/lib/data/members";
-import { readFormation } from "@/lib/formation-layout";
+import { quarterSummary, readFormation } from "@/lib/formation-layout";
 import { getFormation } from "@/lib/data/formations";
 import { getGuests } from "@/lib/data/guests";
 import { getMyProfile } from "@/lib/data/auth";
@@ -83,9 +83,10 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   ], self);
   const lineup = board.A;
   const hasFormation = [board.A, ...(self ? [board.B] : [])].some(d => [d.base, ...Object.values(d.overrides)].some(q => q.assignments.length > 0));
+  // 기본이 비어 있어도 쿼터별 배치가 있으면 그 인원으로 보여준다
   const formationHint = self
-    ? `A팀 ${board.A.base.assignments.length}/11 · B팀 ${board.B.base.assignments.length}/11명`
-    : `기본 ${lineup.base.assignments.length}/11명 · 별도 ${Object.keys(lineup.overrides).length}쿼터`;
+    ? `A팀 ${quarterSummary(board.A)} · B팀 ${quarterSummary(board.B)}`
+    : quarterSummary(lineup);
   const recordedGoals = goals.filter((g) => g.is_own_goal || g.scorer_id || g.scorer_guest_id).length;
   const expectedGoals = (match.score_for ?? 0) + (isSelf ? match.score_against ?? 0 : 0);
   const missingGoals = Math.max(0, expectedGoals - recordedGoals);

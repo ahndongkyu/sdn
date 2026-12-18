@@ -167,3 +167,21 @@ export function quarterTarget(players: number): QuarterTarget {
   const share = Math.min(QUARTERS.length, (11 * QUARTERS.length) / players);
   return { low: Math.floor(share), high: Math.ceil(share) };
 }
+
+/** 저장된 라인업에 배치된 선수가 한 명이라도 있으면 true (기본·쿼터별·자체전 B팀 모두) */
+export function hasAnyAssignment(layout: FormationLayout | null): boolean {
+  return Object.entries(layout ?? {}).some(([key, v]) => key !== "teams" && "assignments" in v && v.assignments.length > 0);
+}
+
+/** 1~4쿼터 실제 배치 인원 요약: 모두 같으면 "1~4쿼터 11/11명", 다르면 "쿼터별 11·11·9·11명" */
+export function quarterSummary(draft: LineupDraft): string {
+  const counts = QUARTERS.map(q => effectiveLineup(draft, q).assignments.length);
+  return counts.every(c => c === counts[0]) ? `1~4쿼터 ${counts[0]}/11명` : `쿼터별 ${counts.join("·")}명`;
+}
+
+/** 운영진이 라인업 화면을 열 때 볼 칸: 기본이 비어 있고 쿼터별 배치만 있으면 첫 배치 쿼터 */
+export function initialEditQuarter(draft: LineupDraft): number | "base" {
+  if (draft.base.assignments.length > 0) return "base";
+  const first = QUARTERS.find(q => (draft.overrides[q]?.assignments.length ?? 0) > 0);
+  return first ?? "base";
+}

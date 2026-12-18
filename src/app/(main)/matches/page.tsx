@@ -6,14 +6,14 @@ import { getMyProfile } from "@/lib/data/auth";
 import { MatchList } from "@/components/match/match-list";
 import { isManagerRole } from "@/lib/roles";
 import { isPast } from "@/lib/match-status";
+import { hasAnyAssignment } from "@/lib/formation-layout";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // 라인업이 하나라도 배치돼 있으면 true (기본·쿼터별·자체전 B팀 모두)
 async function hasLineup(matchId: string) {
   try {
-    const layout = await getFormation(matchId);
-    return Object.entries(layout ?? {}).some(([key, v]) => key !== "teams" && "assignments" in v && v.assignments.length > 0);
+    return hasAnyAssignment(await getFormation(matchId));
   } catch {
     return false;
   }

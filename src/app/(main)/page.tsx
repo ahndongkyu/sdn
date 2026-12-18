@@ -4,6 +4,7 @@ import { Trophy, ChevronRight, Calendar, Cloud, CloudFog, CloudLightning, CloudR
 import { getAttendanceSummary, getMatches, getMyAttendanceRaw, getTeamStats, isPast } from "@/lib/data/matches";
 import { getMemberStat } from "@/lib/data/stats";
 import { getFormation } from "@/lib/data/formations";
+import { hasAnyAssignment } from "@/lib/formation-layout";
 import { getMyProfile } from "@/lib/data/auth";
 import { getNotifications } from "@/lib/data/notifications";
 import { getMatchWeather } from "@/lib/weather";
@@ -44,7 +45,7 @@ export default async function HomePage() {
     next ? getFormation(next.id) : Promise.resolve(null),
     next ? getAttendanceSummary(next.id) : Promise.resolve(null),
   ]);
-  const hasLineup = !!nextFormation;
+  const hasLineup = hasAnyAssignment(nextFormation);
   const diff = team.gf - team.ga;
 
   const nextTitle = next ? (next.type === "self" ? "자체전" : `vs ${next.opponent}`) : "";
