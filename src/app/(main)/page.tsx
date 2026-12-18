@@ -1,19 +1,21 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Trophy, ChevronRight, Calendar, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun } from "lucide-react";
+import { Trophy, ChevronRight, Calendar, MapPin, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, MoonStar, Snowflake, Sun } from "lucide-react";
 import { getAttendanceSummary, getMatches, getMyAttendanceRaw, getTeamStats, isPast } from "@/lib/data/matches";
 import { getMemberStat } from "@/lib/data/stats";
 import { getFormation } from "@/lib/data/formations";
-import { hasAnyAssignment } from "@/lib/formation-layout";
+import { UniformLabel } from "@/components/match/uniform-label";
+import { hasAnyAssignment, myQuarters } from "@/lib/formation-layout";
 import { getMyProfile } from "@/lib/data/auth";
 import { getNotifications } from "@/lib/data/notifications";
 import { getMatchWeather } from "@/lib/weather";
-import { formatDateKo, dday } from "@/lib/format";
-import { NextMatchActions } from "@/components/match/next-match-actions";
+import { formatDateKo, dday, matchCode } from "@/lib/format";
+import { NextMatchActions, type NextLineup } from "@/components/match/next-match-actions";
+import { CHIP } from "@/components/match/chip";
 import { PlaceCopy } from "@/components/match/place-copy";
 import { BellButton } from "@/components/layout/bell-button";
 import { Card } from "@/components/ui/card";
-import { Badge, ResultBadge } from "@/components/ui/badge";
+import { ResultBadge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section-header";
 import { todayInSeoul } from "@/lib/date";
 import { SEASON_START } from "@/lib/season";
@@ -45,10 +47,16 @@ export default async function HomePage() {
     next ? getFormation(next.id) : Promise.resolve(null),
     next ? getAttendanceSummary(next.id) : Promise.resolve(null),
   ]);
-  const hasLineup = hasAnyAssignment(nextFormation);
+  // 라인업 칸: 아직 없음 / 나왔음(참석자는 내 출전 쿼터까지)
+  const lineup: NextLineup = !next || !hasAnyAssignment(nextFormation)
+    ? { ready: false }
+    : myStatus === "going" && myMemberId
+      ? { ready: true, ...myQuarters(nextFormation, myMemberId, next.type === "self") }
+      : { ready: true, team: null, quarters: null };
+  const nextDday = next ? (dday(next.match_date) === "D-DAY" ? "오늘" : dday(next.match_date)) : "";
+  const nextWhen = next ? `${Number(next.match_date.slice(5, 7))}월 ${Number(next.match_date.slice(8, 10))}일 ${formatDateKo(next.match_date).weekday}요일 · ${next.match_time ?? "시간 미정"}` : "";
   const diff = team.gf - team.ga;
 
-  const nextTitle = next ? (next.type === "self" ? "자체전" : `vs ${next.opponent}`) : "";
 
   return (
     <div className="flex flex-col gap-3">
@@ -61,22 +69,48 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* 다음 경기 — 날짜·상대·장소 + 투표만. 상세 정보는 경기 상세로 */}
+      {/* 다음 경기 — 위: 남색 헤더(남은 날·일시·상대), 아래: 장소·날씨·유니폼 칩 + 투표 + 라인업 */}
       {next ? (
-        <Card aria-label="다음 경기">
-          <div className="flex items-center gap-2">
-            <Badge tone="accent">{dday(next.match_date)}</Badge>
-            <span className="text-body-sm text-muted">{formatDateKo(next.match_date).full}{next.match_time ? ` ${next.match_time}` : ""}</span>
+        <section aria-label="다음 경기" className="overflow-hidden rounded-3xl border border-line bg-card soft-card">
+          <Link href={`/matches/${next.id}`} className="next-hero block p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-display font-extrabold leading-none text-onpanel">{nextDday}</div>
+                <div className="mt-2 text-body-sm text-onpanelmuted">{nextWhen}</div>
+              </div>
+              <span className="shrink-0 text-caption font-bold text-onpanelmuted">{matchCode(matches, next)}</span>
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              {next.type === "self" ? (
+                <>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-team-a text-badge font-extrabold text-white ring-1 ring-white/30">A</span>
+                  <span className="text-caption font-extrabold text-onpanelmuted">VS</span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-team-b-fill text-badge font-extrabold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">B</span>
+                </>
+              ) : (
+                <>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-badge font-extrabold text-panel">SDN</span>
+                  <span className="text-caption font-extrabold text-onpanelmuted">VS</span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-panel-soft text-badge font-extrabold text-onpanel">{next.opponent.slice(0, 2)}</span>
+                </>
+              )}
+              <span className="ml-1 min-w-0 flex-1 truncate text-title-2 font-bold text-onpanel">{next.type === "self" ? "자체전" : next.opponent}</span>
+              <ChevronRight size={20} className="shrink-0 text-onpanelmuted" aria-hidden />
+            </div>
+          </Link>
+          <div className="p-5 pt-4">
+            <div className="flex flex-wrap gap-2">
+              {next.place_address
+                ? <PlaceCopy place={next.place ?? next.place_address} address={next.place_address} />
+                : <span className={CHIP}><MapPin size={14} className="shrink-0 text-muted" aria-hidden /><span className="truncate">{next.place ?? "장소 미정"}</span></span>}
+              <Suspense fallback={null}>
+                <WeatherChip date={next.match_date} time={next.match_time} lat={next.place_lat} lng={next.place_lng} />
+              </Suspense>
+              {next.uniform && <span className={CHIP}><UniformLabel uniform={next.uniform} /></span>}
+            </div>
+            <NextMatchActions matchId={next.id} current={myStatus} lineup={lineup} summary={nextSummary!} canVote={!!myMemberId && next.status !== "cancelled"} />
           </div>
-          <Link href={`/matches/${next.id}`} className="mt-2 block truncate text-title-2 font-bold text-fg">{nextTitle}</Link>
-          <div className="flex min-w-0 items-center gap-1 text-body-sm text-muted">
-            {next.place_address ? <PlaceCopy place={next.place ?? next.place_address} address={next.place_address} /> : next.place && <span className="truncate">{next.place}</span>}
-            <Suspense fallback={null}>
-              <WeatherLine date={next.match_date} time={next.match_time} lat={next.place_lat} lng={next.place_lng} />
-            </Suspense>
-          </div>
-          <NextMatchActions matchId={next.id} current={myStatus} hasLineup={hasLineup} summary={nextSummary!} canVote={!!myMemberId && next.status !== "cancelled"} />
-        </Card>
+        </section>
       ) : (
         <Card className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sunken text-muted"><Calendar size={20} aria-hidden /></span>
@@ -153,12 +187,11 @@ function PersonalStat({ value, label }: { value: string | number; label: string 
 }
 
 // 날씨: 외부 API라 스트리밍. 기온만, 비 올 확률은 30% 이상일 때만. 예보가 없으면(먼 날짜) 표시하지 않는다.
-async function WeatherLine({ date, time, lat, lng }: { date: string; time: string | null; lat: number | null; lng: number | null }) {
+async function WeatherChip({ date, time, lat, lng }: { date: string; time: string | null; lat: number | null; lng: number | null }) {
   const weather = await getMatchWeather(date, time, lat ?? undefined, lng ?? undefined);
   if (!weather) return null;
   return (
-    <span className="flex shrink-0 items-center gap-1 tabular-nums">
-      <span aria-hidden>·</span>
+    <span className={`${CHIP} tabular-nums`}>
       <WeatherIcon code={weather.code} hour={weather.hour} />
       <span>{weather.temp}°{weather.precip >= 30 && ` · 비 ${weather.precip}%`}</span>
     </span>
@@ -166,7 +199,7 @@ async function WeatherLine({ date, time, lat, lng }: { date: string; time: strin
 }
 
 function WeatherIcon({ code, hour }: { code: number; hour: number }) {
-  const props = { size: 16, className: "shrink-0 text-warn", "aria-hidden": true } as const;
+  const props = { size: 14, className: "shrink-0 text-warn", "aria-hidden": true } as const;
   if (code >= 95) return <CloudLightning {...props} />;
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return <CloudRain {...props} />;
   if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return <Snowflake {...props} />;

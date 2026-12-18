@@ -307,55 +307,25 @@ body {
   background: var(--sdn-hero-glow);
   pointer-events: none;
 }
-/* 다음 경기 — 밝은 블루 글로우 카드 */
-.next-match-card {
+/* 홈 다음 경기 카드 윗부분 — 시즌 카드와 같은 남색 그라데이션, 아래 흰 영역과 붙는다 */
+.next-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--sdn-blue) 30%, var(--sdn-border));
-  background:
-    linear-gradient(145deg, color-mix(in srgb, var(--sdn-blue-tint) 62%, var(--sdn-surface)), var(--sdn-surface) 74%);
-  box-shadow:
-    0 20px 42px -24px color-mix(in srgb, var(--sdn-blue) 70%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--sdn-blue) 8%, transparent);
-  animation: next-match-pulse 3.4s ease-in-out infinite;
+  background: var(--sdn-hero-grad);
+  color: var(--sdn-on-hero);
 }
-.next-match-card::before {
+.next-hero::before {
   content: "";
   position: absolute;
-  top: -82px;
-  right: -58px;
-  width: 210px;
-  height: 210px;
+  top: -60px;
+  right: -60px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--sdn-blue) 24%, transparent), transparent 68%);
+  background: var(--sdn-hero-glow);
   pointer-events: none;
 }
-.next-match-card::after {
-  content: "";
-  position: absolute;
-  inset: auto 24px 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sdn-blue) 55%, transparent), transparent);
-  pointer-events: none;
-}
-.next-match-card > * { position: relative; z-index: 1; }
-@keyframes next-match-pulse {
-  0%, 100% {
-    box-shadow:
-      0 17px 37px -24px color-mix(in srgb, var(--sdn-blue) 47%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--sdn-blue) 7%, transparent);
-  }
-  50% {
-    box-shadow:
-      0 20px 44px -22px color-mix(in srgb, var(--sdn-blue) 70%, transparent),
-      0 0 19px -5px color-mix(in srgb, var(--sdn-blue) 43%, transparent),
-      0 0 0 1px color-mix(in srgb, var(--sdn-blue) 19%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .next-match-card { animation: none; }
-}
+.next-hero > * { position: relative; }
 .notice-detail-header::before {
   content: "";
   position: absolute;

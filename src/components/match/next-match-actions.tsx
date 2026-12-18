@@ -8,6 +8,9 @@ import { setAttendance } from "@/lib/actions/matches";
 import type { AttendanceSummary, AttendStatus } from "@/lib/data/matches";
 import { toast } from "@/lib/toast";
 
+/** 라인업 칸: 아직 없음 / 나왔음. quarters가 null이면 참석자가 아니라 내 출전은 보여주지 않는다. */
+export type NextLineup = { ready: false } | { ready: true; team: "A" | "B" | null; quarters: number[] | null };
+
 const OPTS: { v: AttendStatus; label: string; bg: string }[] = [
   { v: "going", label: "참석", bg: "var(--vote-going)" },
   { v: "undecided", label: "미정", bg: "var(--vote-draw)" },
@@ -18,13 +21,13 @@ const OPTS: { v: AttendStatus; label: string; bg: string }[] = [
 export function NextMatchActions({
   matchId,
   current,
-  hasLineup,
+  lineup,
   summary,
   canVote,
 }: {
   matchId: string;
   current: AttendStatus | null;
-  hasLineup: boolean;
+  lineup: NextLineup;
   summary: AttendanceSummary;
   canVote: boolean;
 }) {
@@ -80,17 +83,45 @@ export function NextMatchActions({
         })}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <Link href={`/matches/${matchId}/attend`} className="flex min-w-0 items-center text-body-sm text-muted" aria-live="polite">
-          <span className="truncate"><b className="font-bold text-fg">참석 {counts.going}명</b>{tally && ` · ${tally}`}</span>
-          <ChevronRight size={14} className="shrink-0" aria-hidden />
-        </Link>
-        {hasLineup && (
-          <Link href={`/matches/${matchId}/formation`} className="flex shrink-0 items-center gap-1 text-body-sm font-bold text-accent">
-            <Shirt size={15} aria-hidden /> 라인업<ChevronRight size={14} aria-hidden />
-          </Link>
+      <Link href={`/matches/${matchId}/attend`} className="mt-2 flex min-h-8 min-w-0 items-center text-body-sm text-muted" aria-live="polite">
+        <span className="truncate"><b className="font-bold text-fg">참석 {counts.going}명</b>{tally && ` · ${tally}`}</span>
+        <ChevronRight size={14} className="shrink-0" aria-hidden />
+      </Link>
+
+      <LineupBox matchId={matchId} lineup={lineup} />
+    </div>
+  );
+}
+
+// 라인업이 나오면 투표 아래에 눈에 띄는 칸: 참석자는 내 출전 쿼터까지 보여준다
+function LineupBox({ matchId, lineup }: { matchId: string; lineup: NextLineup }) {
+  if (!lineup.ready) {
+    return (
+      <div className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-line px-4 text-body-sm text-muted">
+        <Shirt size={16} className="shrink-0" aria-hidden />라인업은 아직 준비 중이에요
+      </div>
+    );
+  }
+  const { team, quarters } = lineup;
+  const bench = quarters !== null && quarters.length === 0;
+  const teamLabel = team ? `${team}팀 · ` : "";
+  const headline = quarters === null ? "누가 뛰는지 확인해보세요"
+    : bench ? `${teamLabel}이번엔 대기`
+    : `${teamLabel}${quarters.length === 4 ? "전 쿼터" : `${quarters.length}쿼터`} 출전`;
+  return (
+    <Link href={`/matches/${matchId}/formation`} className={`mt-3 flex items-center gap-3 rounded-xl py-3 pl-4 pr-3 ${bench ? "bg-sunken" : "bg-tint"}`}>
+      <div className="min-w-0 flex-1">
+        <div className={`text-caption font-bold ${bench ? "text-muted" : "text-accent-strong"}`}>라인업 나왔어요</div>
+        <div className="mt-0.5 text-body font-bold text-fg">{headline}</div>
+        {quarters !== null && quarters.length > 0 && (
+          <div className="mt-2 flex gap-1" aria-label={`출전 쿼터 ${quarters.join(", ")}`}>
+            {[1, 2, 3, 4].map((q) => (
+              <span key={q} className={`flex h-5 w-7 items-center justify-center rounded-lg text-badge font-bold ${quarters.includes(q) ? "bg-accent text-white" : "bg-card text-faint"}`}>{q}Q</span>
+            ))}
+          </div>
         )}
       </div>
-    </div>
+      <ChevronRight size={18} className={`shrink-0 ${bench ? "text-muted" : "text-accent-strong"}`} aria-hidden />
+    </Link>
   );
 }

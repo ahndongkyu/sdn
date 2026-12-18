@@ -185,3 +185,13 @@ export function initialEditQuarter(draft: LineupDraft): number | "base" {
   const first = QUARTERS.find(q => (draft.overrides[q]?.assignments.length ?? 0) > 0);
   return first ?? "base";
 }
+
+/** 홈 카드용: 내가 뛰는 쿼터(1~4)와 자체전 팀. 라인업에 없으면 quarters는 빈 배열 */
+export function myQuarters(layout: FormationLayout | null, memberId: string, selfMatch: boolean): { team: TeamKey | null; quarters: number[] } {
+  const raw = layout?.teams;
+  const teams = raw && "A" in raw ? (raw as TeamsJson) : null;
+  const team: TeamKey | null = !selfMatch ? null : teams?.B?.includes(memberId) ? "B" : teams?.A?.includes(memberId) || !teams ? "A" : null;
+  if (selfMatch && !team) return { team: null, quarters: [] };
+  const draft = readLineup(layout, [{ id: memberId, name: "", number: null }], team === "B" ? "B:" : "");
+  return { team, quarters: QUARTERS.filter(q => effectiveLineup(draft, q).assignments.some(a => a.memberId === memberId)) };
+}

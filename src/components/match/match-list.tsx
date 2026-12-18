@@ -8,7 +8,7 @@ import type { MatchRow } from "@/lib/data/matches";
 import { isPast } from "@/lib/match-status";
 import { Badge } from "@/components/ui/badge";
 import { matchResult, type ResultTone } from "@/lib/match-result";
-import { UNIFORM_SWATCH } from "@/lib/uniforms";
+import { UniformLabel } from "./uniform-label";
 
 // 경기 일정 탭: 다음 경기 · 이후 일정 · 최근 5경기 · 지난 경기(연도별, 월 묶음). 참석 투표는 홈·경기 상세에서.
 const INITIAL_VISIBLE_MONTHS = 3;
@@ -210,7 +210,6 @@ function daysLeft(iso: string) {
 function NextMatchCard({ match: m, code, hasLineup }: { match: MatchRow; code: string; hasLineup: boolean }) {
   const date = formatDateKo(m.match_date);
   const left = daysLeft(m.match_date);
-  const swatch = m.uniform ? UNIFORM_SWATCH[m.uniform] : null;
 
   return (
     <section className="rounded-3xl border border-line bg-card p-5 soft-card">
@@ -237,10 +236,7 @@ function NextMatchCard({ match: m, code, hasLineup }: { match: MatchRow; code: s
           {m.uniform && (
             <div className="flex items-center gap-2">
               <dt className="sr-only">유니폼</dt><Shirt size={16} className="shrink-0 text-muted" aria-hidden />
-              <dd className="flex items-center gap-2">
-                {swatch && <span aria-hidden className="size-3 rounded-full border border-line" style={{ background: swatch }} />}
-                {m.uniform} 유니폼
-              </dd>
+              <dd><UniformLabel uniform={m.uniform} /></dd>
             </div>
           )}
         </dl>

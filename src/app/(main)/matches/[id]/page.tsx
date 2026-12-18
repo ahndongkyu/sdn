@@ -6,6 +6,7 @@ import { getMatchTalkCount } from "@/lib/data/comments";
 import { getMembers } from "@/lib/data/members";
 import { quarterSummary, readFormation } from "@/lib/formation-layout";
 import { getFormation } from "@/lib/data/formations";
+import { UniformLabel } from "@/components/match/uniform-label";
 import { getGuests } from "@/lib/data/guests";
 import { getMyProfile } from "@/lib/data/auth";
 import { formatDateKo, matchCode } from "@/lib/format";
@@ -138,6 +139,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
         <div className="mt-3 text-center">
           <div className="text-body-sm text-muted"><Calendar size={13} className="mr-1 inline align-[-1px]" aria-hidden />{d.full} {match.match_time ?? ""}</div>
           {match.place && <div className="text-body-sm text-muted"><MapPin size={13} className="mr-1 inline align-[-1px]" aria-hidden />{match.place}</div>}
+          {!past && <UniformLabel uniform={match.uniform} className="text-body-sm text-muted" />}
         </div>
 
         {cancelled && <div className="mt-3 border-t border-divider pt-3 text-center text-caption font-bold text-danger">{getCancelReasonLabel(match.cancel_reason)}</div>}
