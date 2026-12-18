@@ -35,7 +35,7 @@ export default async function MorePage() {
           <div className="text-body font-medium text-white">
             {member?.name ?? profile?.kakao_nickname ?? "회원"}
           </div>
-          <div className="text-badge text-navy-muted">
+          <div className="text-badge text-onpanelmuted">
             {member ? `${member.position1} · SDN` : "프로필 미연결"}
           </div>
         </div>
@@ -44,9 +44,9 @@ export default async function MorePage() {
 
       {/* 일반 메뉴 */}
       <div className="overflow-hidden rounded-2xl border border-line bg-card soft-card">
-        {member && <Row icon={<User size={20} className="text-blue" />} label="내 프로필" href={`/members/${member.id}`} />}
-        <Row icon={<Users size={20} className="text-blue" />} label="회원 목록" href="/members" right={`${members.length}명`} />
-        <Row icon={<Megaphone size={20} className="text-blue" />} label="공지사항" href="/notices" />
+        {member && <Row icon={<User size={20} className="text-accent" />} label="내 프로필" href={`/members/${member.id}`} />}
+        <Row icon={<Users size={20} className="text-accent" />} label="회원 목록" href="/members" right={`${members.length}명`} />
+        <Row icon={<Megaphone size={20} className="text-accent" />} label="공지사항" href="/notices" />
         <Row icon={<Wallet size={20} className="text-subtle" />} label="회비" disabled badge="준비중" last />
       </div>
 
@@ -57,11 +57,11 @@ export default async function MorePage() {
             <Shield size={14} aria-hidden /> 운영진 전용
           </div>
           <div className="overflow-hidden rounded-2xl border border-line bg-card soft-card">
-            <Row icon={<UserCheck size={20} className="text-red" />} label="가입 승인" href="/admin/approvals" right={pendingCount > 0 ? `${pendingCount}명 대기` : undefined} dot={pendingCount > 0} />
-            <Row icon={<CalendarPlus size={20} className="text-red" />} label="매치 관리" href="/matches" />
-            <Row icon={<UserPlus size={20} className="text-red" />} label="회원 관리" href="/admin/members" />
-            <Row icon={<Shield size={20} className="text-red" />} label="운영진 관리" href="/admin/managers" />
-            <Row icon={<Settings size={20} className="text-red" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last />
+            <Row icon={<UserCheck size={20} className="text-accent" />} label="가입 승인" href="/admin/approvals" right={pendingCount > 0 ? `${pendingCount}명 대기` : undefined} dot={pendingCount > 0} />
+            <Row icon={<CalendarPlus size={20} className="text-accent" />} label="경기 일정 관리" href="/matches" />
+            <Row icon={<UserPlus size={20} className="text-accent" />} label="회원 관리" href="/admin/members" />
+            <Row icon={<Shield size={20} className="text-accent" />} label="운영진 관리" href="/admin/managers" />
+            <Row icon={<Settings size={20} className="text-accent" />} label="팀 설정 (유니폼·시즌)" href="/admin/team" last />
           </div>
         </div>
       )}
@@ -102,7 +102,7 @@ function Row({
       {icon}
       <span className={`flex-1 text-body font-medium ${disabled ? "text-muted" : "text-fg"}`}>{label}</span>
       {right && <span className={`text-body-sm ${dot ? "font-bold text-danger" : "text-muted"}`}>{right}</span>}
-      {dot && <span className="h-2 w-2 rounded-full bg-pink" />}
+      {dot && <span className="h-2 w-2 rounded-full bg-danger" />}
       {badge && (
         <span className="rounded-xl border border-line bg-sunken px-2 py-0.5 text-badge text-muted">
           {badge}

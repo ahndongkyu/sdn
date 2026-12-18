@@ -96,7 +96,7 @@ export function TalkView({
           />
           <div className="mt-2 flex justify-end gap-2">
             {editing && <button onClick={() => setEditing(false)} className="rounded-lg border border-line px-3 py-2 text-body-sm text-muted">취소</button>}
-            <button onClick={savePost} className="rounded-lg bg-red px-4 py-2 text-body-sm font-bold text-white">저장</button>
+            <button onClick={savePost} className="rounded-lg bg-accent px-4 py-2 text-body-sm font-bold text-white">저장</button>
           </div>
         </section>
       ) : (

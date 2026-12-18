@@ -11,6 +11,7 @@ const DESIGN_RULES = [
   [/(^|[\s:"'`])rounded-(sm|md)(?=[\s"'`]|$)/, "모서리는 rounded-lg(8)·xl(12)·2xl(16)·3xl(20)·full만 써요."],
   [/rounded-\[(?!10px\])\d+px\]/, "모서리를 px로 직접 쓰지 말고 rounded-lg·xl·2xl·3xl을 써요. (세그먼트 안쪽 10px만 예외)"],
   [/(bg|text|border|from|to|via|fill|stroke)-\[#[0-9a-fA-F]{3,8}\]/, "클래스에 색 코드를 직접 쓰지 말고 색 토큰(text-win, bg-tint 등)을 써요."],
+  [/(^|[\s:"'`])(text|bg|border|placeholder|from|to|via|ring|fill|stroke)-(red|blue|pink|navy)(-soft|-muted)?(?=[\s"'`/]|$)/, "옛 색 이름(red·blue·pink·navy)은 쓰지 않아요. 역할 이름(accent·danger·panel·onpanelmuted 등)을 써요."],
   [/(^|[\s:"'`-])(p[xytblrse]?|m[xytblrse]?|space-[xy])-([1-9]\d*)\.5(?=[\s"'`]|$)/, "여백은 4px 단위(1·2·3·4·5·6·8)로 써요. 0.5(2px)만 미세 조정용으로 허용해요."],
   [/(^|[\s:"'`])gap(-[xy])?-([2-9]|\d{2,})\.5(?=[\s"'`]|$)/, "간격은 4px 단위로 써요. gap-1.5는 아이콘과 글자 사이에만 써요."],
   [/(^|[\s:"'`-])(p[xytblrse]?|m[xytblrse]?|gap(-[xy])?)-\[\d+px\]/, "여백을 px로 직접 쓰지 말고 4px 단위 값(p-4 등)을 써요."],

@@ -101,7 +101,7 @@ export function FormationBoard() {
       {/* 헤더 */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-navy text-body-sm font-medium text-win">
+          <div className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-panel text-body-sm font-medium text-win">
             SDN
           </div>
           <div>

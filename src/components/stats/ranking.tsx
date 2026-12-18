@@ -47,16 +47,16 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
         <>
           {/* 1등 히어로 */}
           {first && (
-            <div className="soft-card-lg relative flex items-center gap-3 overflow-hidden rounded-2xl bg-navy p-4 text-white">
-              <Disc s={first} size={54} font={15} rank={1} borderClass="border-navy" />
+            <div className="soft-card-lg relative flex items-center gap-3 overflow-hidden rounded-2xl bg-panel p-4 text-white">
+              <Disc s={first} size={54} font={15} rank={1} borderClass="border-panel" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1 text-title-3 font-extrabold">
                   <Crown size={14} className="shrink-0" style={{ color: "#f5c451" }} aria-hidden /> <span className="truncate">{first.name}</span>
                 </div>
-                <div className="mt-0.5 text-caption text-navy-muted">{first.games}경기 · {first.goals}골 · {first.assists}도움</div>
+                <div className="mt-0.5 text-caption text-onpanelmuted">{first.games}경기 · {first.goals}골 · {first.assists}도움</div>
               </div>
               <div className="shrink-0 text-right text-display font-extrabold leading-none tabular-nums">
-                {t.get(first)}<span className="ml-0.5 text-caption font-bold text-navy-muted">{t.unit}</span>
+                {t.get(first)}<span className="ml-0.5 text-caption font-bold text-onpanelmuted">{t.unit}</span>
               </div>
             </div>
           )}

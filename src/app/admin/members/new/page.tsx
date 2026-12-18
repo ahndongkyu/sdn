@@ -40,7 +40,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
           </Field>
         )}
 
-        <ConfirmSubmit message="이 회원을 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-red py-3 text-body-sm font-medium text-white">
+        <ConfirmSubmit message="이 회원을 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-3 text-body-sm font-medium text-white">
           회원 등록
         </ConfirmSubmit>
         <p className="text-center text-badge leading-relaxed text-subtle">

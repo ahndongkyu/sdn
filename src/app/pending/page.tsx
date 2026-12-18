@@ -25,12 +25,12 @@ export default async function PendingPage() {
       <div className="hero-card w-full rounded-2xl px-5 py-8">
         <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-title-1">🙋</div>
         <div className="relative mb-1 text-center text-title-3 font-bold text-white">가입 신청</div>
-        <p className="relative mb-5 text-center text-caption leading-relaxed text-navy-muted">
+        <p className="relative mb-5 text-center text-caption leading-relaxed text-onpanelmuted">
           정보를 입력하면 운영진이 확인 후 승인해요
         </p>
 
         {claimed && (
-          <div className="relative mb-4 flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] py-2 text-caption text-navy-muted">
+          <div className="relative mb-4 flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] py-2 text-caption text-onpanelmuted">
             {rejected ? <X size={14} className="text-danger" /> : <Check size={14} className="text-win" />}
             <span>
               <b className="text-white">{claimed}</b> 님 신청이 {rejected ? "거절됐어요 · 정보를 수정해 다시 신청할 수 있어요" : "승인 대기 중"}
@@ -47,12 +47,12 @@ export default async function PendingPage() {
           submitted={!!claimed && !rejected}
         />
 
-        <div className="relative mt-3 text-center text-badge leading-relaxed text-navy-soft">
+        <div className="relative mt-3 text-center text-badge leading-relaxed text-panel-soft">
           이름이 기존 명단과 같으면 기존 기록에 연결하고, 명단에 없으면 새 회원으로 등록해요.
         </div>
 
         <form action={signOut} className="relative mt-4 text-center">
-          <button className="rounded-xl border border-navy-soft px-5 py-2 text-caption text-navy-muted">로그아웃</button>
+          <button className="rounded-xl border border-panel-soft px-5 py-2 text-caption text-onpanelmuted">로그아웃</button>
         </form>
       </div>
     </div>

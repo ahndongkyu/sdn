@@ -10,8 +10,8 @@ const TONE: Record<BadgeTone, string> = {
   draw: "bg-draw-soft text-draw-tx",
   accent: "bg-tint text-accent-strong",
   neutral: "bg-sunken text-muted",
-  "team-a": "bg-tint text-accent-strong",
-  "team-b": "bg-team-b/10 text-team-b",
+  "team-a": "bg-team-a-soft text-team-a-tx",
+  "team-b": "bg-team-b-soft text-team-b-tx",
 };
 
 export function Badge({ tone = "neutral", children, className = "" }: { tone?: BadgeTone; children: ReactNode; className?: string }) {

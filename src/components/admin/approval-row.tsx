@@ -178,7 +178,7 @@ export function ApprovalRow({
       <button
         disabled={!selectedMember || pending}
         onClick={() => setConfirmOpen(true)}
-        className="mt-2 flex w-full items-center justify-center rounded-lg bg-navy py-3 text-body-sm font-bold text-white disabled:opacity-40"
+        className="mt-2 flex w-full items-center justify-center rounded-lg bg-panel py-3 text-body-sm font-bold text-white disabled:opacity-40"
       >
         기존 회원으로 연결
       </button>
@@ -191,7 +191,7 @@ export function ApprovalRow({
         <button
           disabled={pending || !profile.claimed_name}
           onClick={handleCreate}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-red py-3 text-body-sm font-bold text-white disabled:opacity-40"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-accent py-3 text-body-sm font-bold text-white disabled:opacity-40"
         >
           <UserPlus size={15} /> {hasSameName ? "동명이인 신규 등록" : "새 회원 등록"}
         </button>
@@ -231,7 +231,7 @@ export function ApprovalRow({
 
             <div className="mt-6 flex gap-2">
               <button type="button" disabled={pending} onClick={() => setConfirmOpen(false)} className="flex-1 rounded-xl border border-divider py-4 text-body-sm font-bold text-muted disabled:opacity-40">취소</button>
-              <button type="button" disabled={pending} onClick={handleConfirmLink} className="flex-1 rounded-xl bg-navy py-4 text-body-sm font-extrabold text-white disabled:opacity-40">{pending ? "연결 중…" : "연결 확정"}</button>
+              <button type="button" disabled={pending} onClick={handleConfirmLink} className="flex-1 rounded-xl bg-panel py-4 text-body-sm font-extrabold text-white disabled:opacity-40">{pending ? "연결 중…" : "연결 확정"}</button>
             </div>
           </div>
         </div>

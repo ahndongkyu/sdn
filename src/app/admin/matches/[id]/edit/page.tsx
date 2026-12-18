@@ -94,7 +94,7 @@ export default async function EditMatchPage({
       </form>
 
       <div className="mt-6 grid grid-cols-3 gap-2 border-t border-divider pt-4">
-        <ConfirmSubmit form="match-edit-form" message="수정 사항을 저장하시겠습니까?" className="flex w-full items-center justify-center rounded-xl border border-red bg-red py-3 text-caption font-medium text-white">
+        <ConfirmSubmit form="match-edit-form" message="수정 사항을 저장하시겠습니까?" className="flex w-full items-center justify-center rounded-xl border border-accent bg-accent py-3 text-caption font-medium text-white">
           수정 저장
         </ConfirmSubmit>
         {match.score_for === null && match.status !== "cancelled" && <CancelMatchButton matchId={id} compact />}

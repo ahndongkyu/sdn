@@ -103,13 +103,13 @@ function NotificationIcon({ kind }: { kind: NotificationKind }) {
     return <span aria-label="경기 등록" className={common} style={{ color: "var(--vote-going)", background: "color-mix(in srgb, var(--vote-going) 13%, transparent)" }}><CalendarPlus size={17} /></span>;
   }
   if (kind === "updated") {
-    return <span aria-label="경기 변경" className={common} style={{ color: "var(--sdn-accent)", background: "color-mix(in srgb, var(--sdn-accent) 13%, transparent)" }}><Calendar size={17} /></span>;
+    return <span aria-label="경기 변경" className={common} style={{ color: "var(--sdn-blue)", background: "color-mix(in srgb, var(--sdn-blue) 13%, transparent)" }}><Calendar size={17} /></span>;
   }
   if (kind === "reminder") {
     return <span aria-label="경기 알림" className={common} style={{ color: "var(--sdn-danger)", background: "color-mix(in srgb, var(--sdn-danger) 13%, transparent)" }}><AlarmClock size={17} /></span>;
   }
   if (kind === "lineup") {
-    return <span aria-label="라인업 등록" className={common} style={{ color: "var(--sdn-pink)", background: "color-mix(in srgb, var(--sdn-pink) 17%, transparent)" }}><Shirt size={17} /></span>;
+    return <span aria-label="라인업 등록" className={common} style={{ color: "var(--sdn-blue)", background: "color-mix(in srgb, var(--sdn-blue) 13%, transparent)" }}><Shirt size={17} /></span>;
   }
   if (kind === "result") {
     return <span aria-label="경기 결과" className={common} style={{ color: "#ef9f27", background: "color-mix(in srgb, #ef9f27 14%, transparent)" }}><Trophy size={17} /></span>;

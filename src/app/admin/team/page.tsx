@@ -23,10 +23,10 @@ export default async function TeamSettingsPage() {
           <div className="brand-logo flex h-12 w-12 items-center justify-center rounded-xl text-body-sm font-medium">SDN</div>
           <div>
             <div className="text-title-3 font-medium">SDN FC</div>
-            <div className="text-badge text-navy-muted">Saturday Night</div>
+            <div className="text-badge text-onpanelmuted">Saturday Night</div>
           </div>
         </div>
-        <div className="relative mt-4 flex justify-around border-t border-navy-soft pt-3">
+        <div className="relative mt-4 flex justify-around border-t border-panel-soft pt-3">
           <Info icon={<Calendar size={15} />} v="2026" l="시즌" />
           <Info icon={<Users size={15} />} v={`${members.length}명`} l="회원" />
           <Info icon={<Shirt size={15} />} v={`${managers}명`} l="운영진" />
@@ -55,9 +55,9 @@ export default async function TeamSettingsPage() {
 function Info({ icon, v, l }: { icon: React.ReactNode; v: string; l: string }) {
   return (
     <div className="text-center">
-      <div className="mb-1 flex justify-center text-navy-muted">{icon}</div>
+      <div className="mb-1 flex justify-center text-onpanelmuted">{icon}</div>
       <div className="text-body font-medium">{v}</div>
-      <div className="text-badge text-navy-muted">{l}</div>
+      <div className="text-badge text-onpanelmuted">{l}</div>
     </div>
   );
 }

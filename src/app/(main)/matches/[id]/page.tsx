@@ -120,7 +120,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
         <div className="flex items-center justify-center gap-4">
           <div className="text-center">
-            <div className="brand-logo mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold">{isSelf ? "A" : "SDN"}</div>
+            <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-a text-white" : "brand-logo"}`}>{isSelf ? "A" : "SDN"}</div>
             <div className="text-caption font-bold text-fg">{isSelf ? "A팀" : "SDN"}</div>
           </div>
           {past && match.score_for !== null ? (
@@ -129,7 +129,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             <span className="text-title-3 font-bold text-faint">VS</span>
           )}
           <div className="text-center">
-            <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-b text-white" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
+            <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-b-fill text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
             <div className="text-caption font-bold text-muted">{isSelf ? "B팀" : match.opponent}</div>
           </div>
         </div>
@@ -191,7 +191,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       <div className="flex gap-2">
         {match.youtube_url && (
           <VideoButton url={match.youtube_url} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink text-body-sm font-bold text-white">
-            <Play size={15} className="text-red" fill="currentColor" aria-hidden /> 영상
+            <Play size={15} className="text-accent" fill="currentColor" aria-hidden /> 영상
           </VideoButton>
         )}
         {!isManager && <Link href={`/matches/${id}/formation`} className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-body-sm font-bold text-copy">

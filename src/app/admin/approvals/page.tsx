@@ -23,7 +23,7 @@ export default async function ApprovalsPage() {
       <PageHeader back="/more" title={<>가입 승인 <span className="font-medium text-muted">{pending.length}</span></>} />
 
       <p className="text-body-sm text-muted">
-        이름이 명단과 같으면 <span className="font-medium text-accent">연결 후보</span>를 먼저 확인하세요. 포지션·등번호·기존 참여 기록을 비교한 뒤 연결하고, 명단에 없거나 다른 동명이인일 때만 <span className="font-medium text-red">새 회원 등록</span>을 선택하세요.
+        이름이 명단과 같으면 <span className="font-medium text-accent">연결 후보</span>를 먼저 확인하세요. 포지션·등번호·기존 참여 기록을 비교한 뒤 연결하고, 명단에 없거나 다른 동명이인일 때만 <span className="font-medium text-accent">새 회원 등록</span>을 선택하세요.
       </p>
 
       {pending.length === 0 ? (

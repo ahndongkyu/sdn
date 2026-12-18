@@ -37,18 +37,18 @@ export function SignupForm({
       <input type="hidden" name="position2" value={details.length ? p2 : ""} />
 
       <div>
-        <div className="mb-2 text-caption font-bold text-navy-muted">이름</div>
+        <div className="mb-2 text-caption font-bold text-onpanelmuted">이름</div>
         <input
           name="name"
           required
           defaultValue={defaultName}
           placeholder="예: 홍길동"
-          className="w-full rounded-xl border border-navy-soft bg-white/10 px-3 py-3 text-body-sm text-white placeholder:text-navy-muted"
+          className="w-full rounded-xl border border-panel-soft bg-white/10 px-3 py-3 text-body-sm text-white placeholder:text-onpanelmuted"
         />
       </div>
 
       <div>
-        <div className="mb-2 text-caption font-bold text-navy-muted">주 포지션</div>
+        <div className="mb-2 text-caption font-bold text-onpanelmuted">주 포지션</div>
         <div className="flex gap-1.5">
           {MAIN.map((m) => {
             const on = p1 === m;
@@ -69,7 +69,7 @@ export function SignupForm({
 
       {details.length > 0 && (
         <div>
-          <div className="mb-2 text-caption font-bold text-navy-muted">상세 포지션 <span className="text-navy-soft">(선택)</span></div>
+          <div className="mb-2 text-caption font-bold text-onpanelmuted">상세 포지션 <span className="text-panel-soft">(선택)</span></div>
           <div className="flex flex-wrap gap-1.5">
             {details.map(([v, l]) => {
               const on = p2 === v;
@@ -78,7 +78,7 @@ export function SignupForm({
                   type="button"
                   key={v}
                   onClick={() => setP2(on ? "" : v)}
-                  className={`rounded-full border px-3 py-2 text-caption font-medium ${on ? "border-transparent bg-accent text-white" : "border-navy-soft bg-white/5 text-navy-muted"}`}
+                  className={`rounded-full border px-3 py-2 text-caption font-medium ${on ? "border-transparent bg-accent text-white" : "border-panel-soft bg-white/5 text-onpanelmuted"}`}
                 >
                   {v} · {l}
                 </button>
@@ -89,14 +89,14 @@ export function SignupForm({
       )}
 
       <div>
-        <div className="mb-2 text-caption font-bold text-navy-muted">유니폼별 등번호 <span className="text-navy-soft">(선택)</span></div>
+        <div className="mb-2 text-caption font-bold text-onpanelmuted">유니폼별 등번호 <span className="text-panel-soft">(선택)</span></div>
         <div className="flex gap-2">
           <NumberField uniform="빨검" color="#dc2f3c" name="num_red" defaultValue={defaultNumRed} />
           <NumberField uniform="파랑" color="#1e4fd6" name="num_blue" defaultValue={defaultNumBlue} />
         </div>
       </div>
 
-      <button className="mt-1 w-full rounded-xl bg-red py-3 text-body-sm font-bold text-white">
+      <button className="mt-1 w-full rounded-xl bg-accent py-3 text-body-sm font-bold text-white">
         {submitted ? "수정하기" : "가입 신청하기"}
       </button>
     </form>
@@ -105,16 +105,16 @@ export function SignupForm({
 
 function NumberField({ uniform, color, name, defaultValue }: { uniform: string; color: string; name: string; defaultValue: string }) {
   return (
-    <div className="flex flex-1 items-center gap-2 rounded-xl border border-navy-soft bg-white/[0.06] px-3 py-2">
+    <div className="flex flex-1 items-center gap-2 rounded-xl border border-panel-soft bg-white/[0.06] px-3 py-2">
       <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: color }} />
-      <span className="shrink-0 text-caption text-navy-muted">{uniform}</span>
+      <span className="shrink-0 text-caption text-onpanelmuted">{uniform}</span>
       <input
         name={name}
         type="number"
         inputMode="numeric"
         defaultValue={defaultValue}
         placeholder="번호"
-        className="w-full min-w-0 border-none bg-transparent py-0.5 text-right text-body-sm text-white placeholder:text-navy-soft outline-none"
+        className="w-full min-w-0 border-none bg-transparent py-0.5 text-right text-body-sm text-white placeholder:text-panel-soft outline-none"
       />
     </div>
   );

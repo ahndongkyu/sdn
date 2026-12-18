@@ -6,7 +6,7 @@ import { Home, CalendarDays, Users, BarChart3, Menu } from "lucide-react";
 
 const tabs = [
   { href: "/", label: "홈", icon: Home, exact: true },
-  { href: "/matches", label: "매치", icon: CalendarDays },
+  { href: "/matches", label: "일정", icon: CalendarDays },
   { href: "/members", label: "멤버", icon: Users },
   { href: "/stats", label: "기록", icon: BarChart3 },
   { href: "/more", label: "더보기", icon: Menu },

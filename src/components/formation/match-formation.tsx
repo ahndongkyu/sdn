@@ -384,7 +384,7 @@ function TeamTabs({ value, onChange, counts, canSplit }: { value: TeamKey | "spl
 }
 
 export function TeamDot({ team }: { team: TeamKey }) {
-  return <span aria-hidden className={`inline-block size-2.5 shrink-0 rounded-full ${team === "A" ? "bg-team-a" : "bg-team-b"}`} />;
+  return <span aria-hidden className={`inline-block size-2.5 shrink-0 rounded-full ${team === "A" ? "bg-team-a" : "bg-team-b-fill"}`} />;
 }
 
 // 자체전 팀 나누기: 참석자마다 A/B를 고른다. 자동 나누기는 포지션별로 번갈아 배정.
@@ -414,7 +414,7 @@ function TeamSplitEditor({ pool, teams, disabled, saveStatus, onChange, onDone }
         <span className="min-w-0 flex-1 truncate text-body-sm">{p.name}</span>
         <div className="flex shrink-0 gap-1" role="group" aria-label={`${p.name} 팀`}>
           {TEAMS.map(t => <button type="button" key={t} disabled={disabled} aria-pressed={teams[p.id] === t} onClick={() => set(p.id, t)}
-            className={`min-h-10 min-w-12 rounded-lg border text-body-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-team-b bg-team-b text-white" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
+            className={`min-h-10 min-w-12 rounded-lg border text-body-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-ink bg-team-b-fill text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
         </div>
       </li>)}</ul>}
     <button type="button" disabled={disabled || count("A") === 0} onClick={onDone} className={primary}>A팀 라인업 짜기 →</button>

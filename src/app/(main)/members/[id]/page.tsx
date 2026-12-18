@@ -37,14 +37,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <Avatar size={64} onDark />
         </div>
         <div className="text-title-2 font-bold">{m.name}</div>
-        {m.nickname && <div className="text-caption text-navy-muted">@{m.nickname}</div>}
+        {m.nickname && <div className="text-caption text-onpanelmuted">@{m.nickname}</div>}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
           {m.title && <span className="inline-flex h-[22px] items-center rounded-full bg-accent px-2 text-badge font-bold">{m.title}</span>}
           <span className="inline-flex h-[22px] items-center rounded-full px-2 text-badge font-bold" style={{ background: badge.bg, color: badge.fg }}>
             {m.position1} {POSITION_LABEL[m.position1]}
           </span>
           {m.position2 && (
-            <span className="inline-flex h-[22px] items-center rounded-full bg-white/10 px-2 text-badge text-navy-muted">
+            <span className="inline-flex h-[22px] items-center rounded-full bg-white/10 px-2 text-badge text-onpanelmuted">
               {m.position2}{DETAIL_POSITION_LABEL[m.position2] ? ` · ${DETAIL_POSITION_LABEL[m.position2]}` : ""}
             </span>
           )}

@@ -19,7 +19,6 @@
   --sdn-blue-tint: #e6edff;
   --sdn-blue-tint-tx: #2e6bff;
 
-  --sdn-pink: #f4a6c0;
   --sdn-danger: #dc2f3c;
 
   /* 결과·투표 한 벌: 승리=참석(초록) · 패배=불참(빨강=danger) · 무승부=미정(회색).
@@ -28,8 +27,10 @@
   --sdn-lose-soft: #fdecec; --sdn-lose-tx: #c62f38;
   --sdn-draw: #6b7280; --sdn-draw-soft: #eef0f4; --sdn-draw-tx: #4b5262;
   --sdn-warn: #e8912b;
-  /* 자체전 팀 */
-  --sdn-team-a: #2e6bff; --sdn-team-b: #c2410c;
+  /* 자체전 팀: A=남색, B=검빨(유니폼). B의 넓은 면은 검정·빨강 줄무늬(패배 빨강과 구분), 글자·배지는 짙은 빨강 */
+  --sdn-team-a: #1e2f55; --sdn-team-a-soft: #e4e9f3; --sdn-team-a-tx: #1e2f55;
+  --sdn-team-b: #b3202a; --sdn-team-b-soft: #f7e3e4; --sdn-team-b-tx: #9b1c24;
+  --sdn-team-b-fill: repeating-linear-gradient(135deg, #17171c 0 7px, #c3222d 7px 14px);
 
   --sdn-hero-grad: linear-gradient(158deg, #1e2f55 0%, #14213d 62%, #0f1830 100%);
   --sdn-hero-glow: radial-gradient(circle, rgba(46, 107, 255, 0.5), transparent 70%);
@@ -91,14 +92,15 @@
   --sdn-blue-tint: rgba(76, 130, 255, 0.16);
   --sdn-blue-tint-tx: #6c9bff;
 
-  --sdn-pink: #f4a6c0;
   --sdn-danger: #f0666b;
 
   --sdn-win: #2f9e8b; --sdn-win-soft: rgba(47, 158, 139, 0.16); --sdn-win-tx: #5cc4b0;
   --sdn-lose-soft: rgba(240, 102, 107, 0.16); --sdn-lose-tx: #f3898d;
   --sdn-draw: #8b93a7; --sdn-draw-soft: rgba(255, 255, 255, 0.08); --sdn-draw-tx: #b4bccb;
   --sdn-warn: #f0a24a;
-  --sdn-team-a: #4c82ff; --sdn-team-b: #e07a3c;
+  --sdn-team-a: #3d5488; --sdn-team-a-soft: rgba(142, 163, 209, 0.16); --sdn-team-a-tx: #a9bbe3;
+  --sdn-team-b: #e0525b; --sdn-team-b-soft: rgba(224, 82, 91, 0.16); --sdn-team-b-tx: #f08a90;
+  --sdn-team-b-fill: repeating-linear-gradient(135deg, #0a0a0d 0 7px, #d1303a 7px 14px);
 
   --sdn-hero-grad: linear-gradient(158deg, #1e2b48 0%, #141e34 62%, #0f1830 100%);
   --sdn-hero-glow: radial-gradient(circle, rgba(76, 130, 255, 0.4), transparent 70%);
@@ -146,11 +148,12 @@
   --color-card: var(--sdn-surface);
   --color-sunken: var(--sdn-surface-2);
   --color-avatar: var(--sdn-surface-3);
-  --color-panel: var(--sdn-navy);
+  /* 남색 패널: 라이트·다크 모두 짙은 남색 (히어로·로그인·랭킹 1위) */
+  --color-panel: var(--sdn-panel);
+  --color-panel-soft: var(--sdn-panel-soft);
   --color-accent: var(--sdn-blue);
   --color-accent-strong: var(--sdn-blue-strong);
   --color-tint: var(--sdn-blue-tint);
-  --color-pink: var(--sdn-pink);
   --color-danger: var(--sdn-danger);
   --color-fg: var(--sdn-navy);
   --color-copy: var(--sdn-text);
@@ -176,20 +179,14 @@
   --color-draw-tx: var(--sdn-draw-tx);
   --color-warn: var(--sdn-warn);
   --color-team-a: var(--sdn-team-a);
+  --color-team-a-soft: var(--sdn-team-a-soft);
+  --color-team-a-tx: var(--sdn-team-a-tx);
   --color-team-b: var(--sdn-team-b);
+  --color-team-b-soft: var(--sdn-team-b-soft);
+  --color-team-b-tx: var(--sdn-team-b-tx);
 
-  /* 구 토큰 호환 (마이그레이션 중) — 남색 패널은 전용 --sdn-panel 사용(헤딩 텍스트용 --sdn-navy와 분리) */
-  --color-navy: var(--sdn-panel);
-  --color-navy-soft: var(--sdn-panel-soft);
-  --color-navy-muted: var(--sdn-on-hero-sub);
-  --color-red: var(--sdn-blue);
-  --color-red-soft: var(--sdn-blue-tint);
-  --color-blue: var(--sdn-blue);
   /* bg-ink/border-ink는 토스트·영상버튼처럼 항상 짙은 고정색이 필요 (헤딩 텍스트와 분리) */
   --color-ink: #131a2b;
-  --color-surface-0: var(--sdn-bg);
-  --color-surface-1: var(--sdn-surface-2);
-  --color-surface-2: var(--sdn-surface);
 
   --font-sans: var(--font-sans-kr);
 }
@@ -203,7 +200,13 @@
    모서리: rounded-lg 8 칩 · rounded-xl 12 버튼·입력·작은 칸 · rounded-2xl 16 카드 · rounded-3xl 20 큰 카드·시트 · rounded-full
    여백: 1·2·3·4·5·6·8 단계(4px 단위)만. 1.5(6px)는 아이콘-글자 사이 전용.
      화면 좌우 16 · 카드 사이 12 · 묶음 사이 24 · 카드 안 16(큰 카드 20) · 목록 줄 py-3 px-4 · 버튼 높이 44(주요 48)
-   색: 파랑(accent)은 누르는 것·선택된 것에만. 결과·투표는 win/lose/draw, 자체전은 team-a/team-b. */
+   색: 파랑(accent)은 누르는 것·선택된 것에만. 결과·투표는 win/lose/draw, 자체전은 team-a(남색)/team-b(검빨, 면은 bg-team-b-fill).
+     남색 패널은 panel/panel-soft/onpanel/onpanelmuted. */
+/* 자체전 B팀(검빨) 넓은 면: 엠블럼·선택 버튼·팀 점·목록 막대 */
+@utility bg-team-b-fill {
+  background: var(--sdn-team-b-fill);
+}
+
 @theme {
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;

@@ -19,7 +19,7 @@ export default async function LoginPage() {
           <KakaoLoginButton />
         </div>
 
-        <p className="text-badge leading-relaxed text-navy-muted">
+        <p className="text-badge leading-relaxed text-onpanelmuted">
           SDN 회원만 이용할 수 있어요.
           <br />
           가입은 운영진에게 문의해주세요.

@@ -68,7 +68,7 @@ export default async function EditMemberPage({
           </Field>
         )}
 
-        <ConfirmSubmit message="수정 사항을 저장하시겠습니까?" className="btn-glow w-full rounded-xl bg-red py-3 text-body-sm font-medium text-white">수정 저장</ConfirmSubmit>
+        <ConfirmSubmit message="수정 사항을 저장하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-3 text-body-sm font-medium text-white">수정 저장</ConfirmSubmit>
       </form>
 
       {canDeactivate && (

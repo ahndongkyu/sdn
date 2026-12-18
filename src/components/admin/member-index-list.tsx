@@ -90,7 +90,7 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
               key={value}
               type="button"
               onClick={() => setPosition(value)}
-              className={`shrink-0 rounded-full border px-3 py-2 text-badge font-bold ${active ? "border-navy bg-navy text-white" : "border-divider bg-card text-muted"}`}
+              className={`shrink-0 rounded-full border px-3 py-2 text-badge font-bold ${active ? "border-panel bg-panel text-white" : "border-divider bg-card text-muted"}`}
             >
               {label}
             </button>
