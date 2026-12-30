@@ -21,6 +21,7 @@ export default async function EditMatchPage({
   const { error } = await searchParams;
   const match = await getMatch(id);
   if (!match) notFound();
+  const canCancel = match.score_for === null && match.status !== "cancelled";
 
   return (
     <div>
@@ -44,11 +45,11 @@ export default async function EditMatchPage({
           <div className="flex rounded-xl border border-borderblue bg-card p-1 soft-card">
             <label className="flex-1">
               <input type="radio" name="type" value="match" defaultChecked={match.type === "match"} className="peer hidden" />
-              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">매치</span>
+              <span className="flex min-h-11 items-center justify-center rounded-xl text-body-sm font-bold text-muted transition-colors peer-checked:bg-action peer-checked:text-white">매치</span>
             </label>
             <label className="flex-1">
               <input type="radio" name="type" value="self" defaultChecked={match.type === "self"} className="peer hidden" />
-              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">자체전</span>
+              <span className="flex min-h-11 items-center justify-center rounded-xl text-body-sm font-bold text-muted transition-colors peer-checked:bg-action peer-checked:text-white">자체전</span>
             </label>
           </div>
         </Field>
@@ -58,11 +59,11 @@ export default async function EditMatchPage({
         <section className="rounded-2xl border border-borderblue bg-card p-4 soft-card">
           <div className="mb-3 text-body font-bold text-fg">일정</div>
           <div className="space-y-3">
-            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2 max-[360px]:grid-cols-1">
               <label htmlFor="match-date" className="text-caption font-bold text-muted">날짜</label>
               <input id="match-date" name="match_date" type="date" required defaultValue={match.match_date} className="input schedule-native-input font-medium tabular-nums" />
             </div>
-            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2 max-[360px]:grid-cols-1">
               <span className="text-caption font-bold text-muted">시간</span>
               <MatchTimeField defaultTime={match.match_time} />
             </div>
@@ -93,14 +94,14 @@ export default async function EditMatchPage({
         </label>
       </form>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 border-t border-divider pt-4">
-        <ConfirmSubmit form="match-edit-form" message="수정 사항을 저장하시겠습니까?" className="flex w-full items-center justify-center rounded-xl border border-accent bg-accent py-3 text-caption font-medium text-white">
+      <div className="mt-6 grid grid-cols-2 gap-2 border-t border-divider pt-4">
+        <ConfirmSubmit form="match-edit-form" message="수정 사항을 저장하시겠습니까?" className="primary-button col-span-full">
           수정 저장
         </ConfirmSubmit>
-        {match.score_for === null && match.status !== "cancelled" && <CancelMatchButton matchId={id} compact />}
-        <form action={deleteMatch}>
+        {canCancel && <CancelMatchButton matchId={id} />}
+        <form action={deleteMatch} className={canCancel ? undefined : "col-span-full"}>
           <input type="hidden" name="id" value={id} />
-          <ConfirmSubmit message="이 경기를 삭제하시겠습니까? 되돌릴 수 없어요." className="flex w-full items-center justify-center rounded-xl border border-danger/40 py-3 text-caption font-medium text-danger">
+          <ConfirmSubmit message="이 경기를 삭제하시겠습니까? 되돌릴 수 없어요." className="flex min-h-11 w-full items-center justify-center rounded-xl border border-danger/40 text-body-sm font-bold text-lose-tx">
             경기 삭제
           </ConfirmSubmit>
         </form>

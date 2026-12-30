@@ -63,23 +63,23 @@ export function TalkView({
       {/* 운영진 코멘트 (게시글) */}
       {talk.post && !editing ? (
         <section className="rounded-2xl border border-line bg-card soft-card p-4">
-          <div className="mb-3 flex items-center gap-3">
+          <div className="mb-3 flex items-center gap-2">
             <div className="brand-logo flex h-9 w-9 items-center justify-center rounded-xl text-[9px] font-bold">SDN</div>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 text-body-sm font-bold">
                 운영진 <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">공식</span>
               </div>
-              <div className="text-badge text-subtle">{formatDateKo(talk.post.createdAt.slice(0, 10)).short} · 경기 총평</div>
+              <div className="break-keep text-caption text-subtle">{formatDateKo(talk.post.createdAt.slice(0, 10)).short} · 경기 총평</div>
             </div>
             {isManager && (
-              <div className="flex gap-1">
-                <button onClick={() => { setPostText(talk.post!.body); setEditing(true); }} className="rounded-lg border border-line p-2 text-muted"><Pencil size={13} /></button>
-                <button onClick={removePost} className="rounded-lg border border-line p-2 text-danger"><Trash2 size={13} /></button>
+              <div className="flex gap-2">
+                <button aria-label="코멘트 수정" onClick={() => { setPostText(talk.post!.body); setEditing(true); }} className="icon-button border border-line text-muted"><Pencil size={18} aria-hidden /></button>
+                <button aria-label="코멘트 삭제" onClick={removePost} className="icon-button border border-line text-danger"><Trash2 size={18} aria-hidden /></button>
               </div>
             )}
           </div>
-          <div className="whitespace-pre-line text-body-sm leading-relaxed text-fg">{talk.post.body}</div>
-          <div className="mt-3 flex items-center gap-4 border-t border-divider pt-3">
+          <div className="break-keep whitespace-pre-line text-body leading-relaxed text-fg [overflow-wrap:anywhere]">{talk.post.body}</div>
+          <div className="mt-3 flex items-center gap-2 border-t border-divider pt-1">
             <LikeBtn matchId={matchId} target="post" targetId={talk.post.id} likes={talk.post.likes} liked={talk.post.likedByMe} disabled={!canComment} />
             <span className="flex items-center gap-1.5 text-body-sm font-bold text-muted"><MessageCircle size={15} /> {talk.commentCount}</span>
           </div>
@@ -92,11 +92,11 @@ export function TalkView({
             onChange={(e) => setPostText(e.target.value)}
             maxLength={300}
             placeholder="오늘 경기 총평을 남겨보세요."
-            className="min-h-[92px] w-full resize-none rounded-lg border border-line bg-sunken p-3 text-body-sm leading-relaxed outline-none"
+            className="min-h-[92px] w-full resize-none rounded-xl border border-line bg-sunken p-3 text-title-3 leading-relaxed"
           />
           <div className="mt-2 flex justify-end gap-2">
-            {editing && <button onClick={() => setEditing(false)} className="rounded-lg border border-line px-3 py-2 text-body-sm text-muted">취소</button>}
-            <button onClick={savePost} className="rounded-lg bg-accent px-4 py-2 text-body-sm font-bold text-white">저장</button>
+            {editing && <button onClick={() => setEditing(false)} className="min-h-11 rounded-xl border border-line px-4 text-body-sm font-bold text-muted">취소</button>}
+            <button onClick={savePost} className="primary-button">저장</button>
           </div>
         </section>
       ) : (
@@ -107,7 +107,7 @@ export function TalkView({
 
       {/* 댓글 */}
       <div>
-        <div className="mb-3 px-0.5 text-body-sm font-bold text-fg">댓글 {talk.commentCount}</div>
+        <div className="mb-3 text-title-3 font-bold text-fg">댓글 {talk.commentCount}</div>
 
         {canComment && (
           <div className="mb-4 flex items-center gap-2">
@@ -115,10 +115,11 @@ export function TalkView({
               value={newC}
               onChange={(e) => setNewC(e.target.value)}
               onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(null, newC, () => setNewC("")); }}
+              aria-label="댓글"
               placeholder="댓글 달기…"
-              className="flex-1 rounded-full border border-line bg-sunken px-4 py-3 text-body-sm outline-none"
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-sunken px-4 text-title-3"
             />
-            <button onClick={() => submitComment(null, newC, () => setNewC(""))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Send size={15} /></button>
+            <button aria-label="댓글 전송" onClick={() => submitComment(null, newC, () => setNewC(""))} className="icon-button rounded-full bg-action text-white"><Send size={18} aria-hidden /></button>
           </div>
         )}
 
@@ -141,11 +142,12 @@ export function TalkView({
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={(e) => { if (isSubmitKey(e)) submitComment(c.id, replyText, () => setReplyText("")); }}
+                      aria-label="답글"
                       placeholder={`${c.authorName}에게 답글…`}
-                      className="flex-1 rounded-full border border-line bg-sunken px-4 py-2 text-body-sm outline-none"
+                      className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-sunken px-3 text-title-3"
                     />
-                    <button onClick={() => setReplyTo(null)} className="text-subtle"><X size={16} /></button>
-                    <button onClick={() => submitComment(c.id, replyText, () => setReplyText(""))} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Send size={13} /></button>
+                    <button aria-label="답글 닫기" onClick={() => setReplyTo(null)} className="icon-button text-muted"><X size={18} aria-hidden /></button>
+                    <button aria-label="답글 전송" onClick={() => submitComment(c.id, replyText, () => setReplyText(""))} className="icon-button rounded-full bg-action text-white"><Send size={18} aria-hidden /></button>
                   </div>
                 )}
               </div>
@@ -170,16 +172,16 @@ function CommentItem({
         {c.authorName.slice(0, 1)}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1 text-body-sm font-bold">
+        <div className="flex flex-wrap items-center gap-1 text-body-sm font-bold [overflow-wrap:anywhere]">
           {c.authorName}
           {c.isManagerAuthor && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{c.title ?? "운영진"}</span>}
         </div>
-        <div className="mt-0.5 whitespace-pre-line text-body-sm leading-snug text-fg">{c.body}</div>
-        <div className="mt-2 flex items-center gap-4 text-badge text-subtle">
+        <div className="mt-0.5 break-keep whitespace-pre-line text-body leading-relaxed text-fg [overflow-wrap:anywhere]">{c.body}</div>
+        <div className="flex flex-wrap items-center gap-x-2 text-caption text-muted">
           <span>{timeago(c.createdAt)}</span>
           <LikeBtn matchId={matchId} target="comment" targetId={c.id} likes={c.likes} liked={c.likedByMe} disabled={!canComment} small />
-          {!reply && canComment && <button onClick={onReply} className="font-bold text-subtle">답글</button>}
-          {onDelete && <button onClick={onDelete} className="font-bold text-faint">삭제</button>}
+          {!reply && canComment && <button onClick={onReply} className="min-h-11 min-w-11 text-body-sm font-bold text-accent-strong">답글</button>}
+          {onDelete && <button onClick={onDelete} className="ml-auto min-h-11 min-w-11 text-body-sm font-bold text-lose-tx">삭제</button>}
         </div>
       </div>
     </div>
@@ -198,9 +200,11 @@ function LikeBtn({
     <button
       disabled={disabled}
       onClick={() => { const n = !on; setOn(n); setCount((c) => c + (n ? 1 : -1)); start(() => toggleLike(matchId, target, targetId)); }}
-      className={`flex items-center gap-1 font-bold disabled:opacity-50 ${small ? "text-badge" : "text-body-sm"} ${on ? "text-danger" : small ? "text-subtle" : "text-muted"}`}
+      aria-label={`좋아요 ${count}개`}
+      aria-pressed={on}
+      className={`flex min-h-11 min-w-11 items-center justify-center gap-1 text-body-sm font-bold disabled:opacity-50 ${on ? "text-lose-tx" : "text-muted"}`}
     >
-      <Heart size={small ? 12 : 15} fill={on ? "currentColor" : "none"} /> {count}
+      <Heart size={small ? 14 : 16} aria-hidden fill={on ? "currentColor" : "none"} /> {count}
     </button>
   );
 }

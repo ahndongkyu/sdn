@@ -46,7 +46,9 @@ async function drawCard(me: MyRecap, season: number): Promise<Blob> {
   if (me.number !== null) text(String(me.number), W - 60, H - 90, 520, "rgba(255,255,255,0.07)", 900, "right");
 
   text(`SDN FC · ${season} SEASON`, 90, 170, 40, "#a9c3ff", 800);
-  text(me.name, 90, 330, 120, "#ffffff", 800);
+  ctx.font = `800 120px ${font}`;
+  const nameSize = Math.min(120, 120 * (W - 180) / ctx.measureText(me.name).width);
+  text(me.name, 90, 330, nameSize, "#ffffff", 800);
   text([me.number !== null ? `#${me.number}` : null, me.position2 || me.position1].filter(Boolean).join(" · "), 90, 410, 46, "rgba(255,255,255,0.75)", 600);
 
   const cells = lines(me);
@@ -89,21 +91,21 @@ export function RecapMyCard({ me, season }: { me: MyRecap; season: number }) {
 
   const more = extra(me);
   return (
-    <section aria-label="내 시즌 카드" className="space-y-2.5">
-      <div className="relative overflow-hidden rounded-3xl p-[18px] text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(244,166,192,.45), transparent 45%), linear-gradient(155deg, #2e6bff, #14213d 75%)" }}>
+    <section aria-label="내 시즌 카드" className="space-y-3">
+      <div className="relative overflow-hidden rounded-3xl p-4 text-white" style={{ background: "radial-gradient(circle at 85% 10%, rgba(244,166,192,.45), transparent 45%), linear-gradient(155deg, #245ee9, #14213d 75%)" }}>
         {me.number !== null && <span aria-hidden className="pointer-events-none absolute -bottom-5 right-3 text-display font-black leading-none text-white/[.08]">{me.number}</span>}
-        <div className="text-caption font-bold text-[#a9c3ff]">SDN FC · {season} SEASON</div>
-        <div className="mt-1.5 text-title-1 font-extrabold">
+        <div className="text-caption font-bold text-white/90">SDN FC · {season} SEASON</div>
+        <div className="mt-1 text-title-1 font-bold [overflow-wrap:anywhere]">
           {me.name} <span className="text-body-sm font-bold text-white/80">{[me.number !== null ? `#${me.number}` : null, me.position2 || me.position1].filter(Boolean).join(" · ")}</span>
         </div>
-        <div className="relative mt-3.5 grid grid-cols-4 gap-1.5">
+        <div className="relative mt-3 grid grid-cols-4 gap-2">
           {lines(me).map((c) => (
-            <div key={c.label} className="rounded-xl bg-white/[.12] py-2 text-center text-title-2 font-extrabold tabular-nums">
-              {c.value}<small className="block text-badge font-medium text-white/70">{c.label}</small>
+            <div key={c.label} className="rounded-xl bg-white/[.12] py-2 text-center text-title-3 font-extrabold tabular-nums min-[375px]:text-title-2">
+              {c.value}<small className="block text-caption font-medium text-white/85">{c.label}</small>
             </div>
           ))}
         </div>
-        {more && <p className="relative mt-3 text-body-sm text-white/85">{more}</p>}
+        {more && <p className="relative mt-3 break-keep text-body-sm text-white/90">{more}</p>}
       </div>
 
       {generated ? (
@@ -118,8 +120,8 @@ export function RecapMyCard({ me, season }: { me: MyRecap; season: number }) {
           </a>
         </div>
       ) : (
-        <button type="button" disabled={busy} onClick={() => void make()} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-card text-body-sm font-bold text-fg disabled:opacity-60">
-          <ImageIcon size={15} aria-hidden /> {busy ? "만드는 중…" : "카드 이미지로 공유하기"}
+        <button type="button" disabled={busy} onClick={() => void make()} className="primary-button w-full disabled:opacity-60">
+          <ImageIcon size={18} aria-hidden /> {busy ? "만드는 중…" : "카드 이미지로 공유하기"}
         </button>
       )}
     </section>

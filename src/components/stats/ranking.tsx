@@ -29,12 +29,13 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="grid grid-cols-4 gap-2">
         {TABS.map((tb, i) => (
           <button
             key={tb.label}
             onClick={() => setTab(i)}
-            className={`shrink-0 rounded-3xl px-4 py-2 text-caption font-medium ${i === tab ? "bg-accent text-white" : "border border-divider bg-card text-muted"}`}
+            aria-pressed={i === tab}
+            className="min-h-11 rounded-xl border border-line bg-card text-body-sm font-bold text-muted aria-pressed:border-action aria-pressed:bg-action aria-pressed:text-white"
           >
             {tb.label}
           </button>
@@ -63,21 +64,21 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
 
           {/* 2·3등 */}
           {(second || third) && (
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 max-[360px]:grid-cols-1">
               {[second, third].map((s, i) =>
                 s ? (
-                  <div key={s.id} className="soft-card flex flex-1 items-center gap-3 rounded-xl border border-divider bg-card p-3">
+                  <div key={s.id} className="soft-card flex min-w-0 items-center gap-2 rounded-xl border border-divider bg-card p-3">
                     <Disc s={s} size={38} font={12} rank={i + 2} borderClass="border-card" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-body-sm font-bold leading-tight">{s.name}</div>
-                      <div className="mt-0.5 text-badge text-subtle">{subText(s, isAttend)}</div>
+                      <div className="text-body font-bold [overflow-wrap:anywhere]">{s.name}</div>
+                      <div className="mt-0.5 text-caption text-muted">{subText(s, isAttend)}</div>
                     </div>
                     <div className="shrink-0 text-body font-extrabold tabular-nums">
-                      {t.get(s)}<span className="text-badge font-bold text-subtle">{t.unit}</span>
+                      {t.get(s)}<span className="text-caption font-bold text-muted">{t.unit}</span>
                     </div>
                   </div>
                 ) : (
-                  <div key={i} className="flex-1" />
+                  null
                 ),
               )}
             </div>
@@ -88,7 +89,7 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
             <div>
               <div className="mb-2 mt-1 flex items-center justify-between px-0.5">
                 <span className="text-caption font-bold text-muted">전체 랭킹</span>
-                <span className="text-badge text-subtle">{ranked.length}명</span>
+                <span className="text-caption text-muted">{ranked.length}명</span>
               </div>
               <div className="space-y-2">
                 {rest.map((s, i) => {
@@ -100,10 +101,10 @@ export function RankingList({ stats }: { stats: MemberStat[] }) {
                       <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-badge font-extrabold tracking-tight text-white" style={{ background: c }}>{posText(s)}</span>
                       <div className="relative min-w-0 flex-1">
                         <div className="truncate text-body-sm font-medium">{s.name}</div>
-                        <div className="text-badge text-subtle">{subText(s, isAttend)}</div>
+                        <div className="text-caption text-muted">{subText(s, isAttend)}</div>
                       </div>
                       <span className="relative shrink-0 text-body-sm font-extrabold tabular-nums">
-                        {t.get(s)}<span className="text-badge font-bold text-subtle">{t.unit}</span>
+                        {t.get(s)}<span className="text-caption font-bold text-muted">{t.unit}</span>
                       </span>
                     </div>
                   );

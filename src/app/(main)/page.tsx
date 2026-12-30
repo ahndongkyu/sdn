@@ -63,8 +63,8 @@ export default async function HomePage() {
       {/* 브랜드 헤더 */}
       <div className="flex min-h-11 items-center justify-between">
         <span className="brand-mark h-7 w-[78px]" role="img" aria-label="SDN FC" />
-        <div className="flex items-center gap-3">
-          <span className="text-body-sm text-muted">{member?.name ?? "회원"}님</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-body-sm text-muted">{member?.name ?? "회원"}님</span>
           <BellButton latestAt={latestNotifAt} />
         </div>
       </div>
@@ -94,7 +94,7 @@ export default async function HomePage() {
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-panel-soft text-badge font-extrabold text-onpanel">{next.opponent.slice(0, 2)}</span>
                 </>
               )}
-              <span className="ml-1 min-w-0 flex-1 truncate text-title-2 font-bold text-onpanel">{next.type === "self" ? "자체전" : next.opponent}</span>
+              <span className="ml-1 min-w-0 flex-1 break-keep text-title-2 font-bold text-onpanel [overflow-wrap:anywhere]">{next.type === "self" ? "자체전" : next.opponent}</span>
               <ChevronRight size={20} className="shrink-0 text-onpanelmuted" aria-hidden />
             </div>
           </Link>
@@ -135,7 +135,7 @@ export default async function HomePage() {
       )}
 
       {/* 시즌 — 묶음 사이 24 (gap 12 + mt 12) */}
-      <div className="mt-3">
+      <div className="mt-1">
         <SectionHeader title={`${season} 시즌${seasonClosed ? " · 마감" : ""}`} href={`/stats?season=${season}`} action="전체 기록" />
       </div>
       <section className="hero-card flex items-center justify-between gap-4 p-5" aria-label="팀 시즌 성적">

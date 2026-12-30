@@ -6,11 +6,12 @@ import { ChevronDown } from "lucide-react";
 export function SeasonSelector({ seasons, current }: { seasons: number[]; current: number }) {
   const router = useRouter();
   return (
-    <div className="relative inline-flex items-center rounded-3xl border border-divider bg-card pl-3 pr-7 py-2">
+    <div className="relative inline-flex items-center">
       <select
         value={current}
         onChange={(e) => router.push(`/stats?season=${e.target.value}`)}
-        className="appearance-none bg-transparent text-body-sm text-muted outline-none"
+        aria-label="시즌 선택"
+        className="min-h-11 appearance-none rounded-xl border border-line bg-card pl-3 pr-7 text-title-3 text-muted"
       >
         {seasons.map((y) => (
           <option key={y} value={y}>

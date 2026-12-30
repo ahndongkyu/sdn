@@ -16,7 +16,7 @@ import { LineupPitch } from "./lineup-pitch";
 
 export type { PoolPlayer } from "@/lib/formation-layout";
 const secondary = "min-h-11 rounded-xl border border-line bg-card px-3 py-2 text-body-sm disabled:opacity-50";
-const primary = "min-h-12 w-full rounded-xl bg-accent px-3 py-3 text-body-sm font-bold text-white disabled:opacity-50";
+const primary = "primary-button w-full disabled:opacity-50";
 
 export function MatchFormation({ matchId, userId, revision: serverRevision, opponent, details, pool: allPool, isManager, initial, selfMatch = false }: {
   matchId: string; userId: string; revision: number; opponent: string; details: string; pool: PoolPlayer[];
@@ -294,19 +294,19 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
         <span className={`shrink-0 text-body-sm font-bold ${![...counts.values()].some(Boolean) ? "text-muted" : shortCount ? "text-danger" : "text-accent-strong"}`}>{counts.size && ![...counts.values()].some(Boolean) ? "배치 전" : shortCount ? `${shortCount}명 부족` : "고르게 배치됨"}</span>
       </div>}
       {!isManager && <QuarterTabs value={quarter as number} onChange={switchQuarter} />}
-      <div ref={editorRef} className="scroll-mt-4 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="text-title-3 font-bold text-fg">{quarter === "base" ? (customCount ? "기본 라인업" : "라인업 · 1~4쿼터 공통") : `${quarter}쿼터 라인업`}</h2>
-          <p className="text-caption text-muted">{lineup.assignments.length}/11명{quarter !== "base" && !draft.overrides[quarter] ? " · 기본 라인업 사용 중" : ""}{isManager && <span role="status"> · {saveStatus === "error" ? <button type="button" onClick={() => void flush()} className="font-bold text-danger">저장 실패 · 다시 시도</button> : saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : "자동 저장"}</span>}</p>
+      <div ref={editorRef} className="scroll-mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 basis-36 max-[372px]:basis-full">
+          <h2 className="break-keep text-title-3 font-bold text-fg">{quarter === "base" ? (customCount ? "기본 라인업" : "라인업 · 1~4쿼터 공통") : `${quarter}쿼터 라인업`}</h2>
+          <p className="break-keep text-caption text-muted">{lineup.assignments.length}/11명{quarter !== "base" && !draft.overrides[quarter] ? " · 기본 라인업 사용 중" : ""}{isManager && <span role="status"> · {saveStatus === "error" ? <button type="button" onClick={() => void flush()} className="min-h-11 font-bold text-lose-tx">저장 실패 · 다시 시도</button> : saveStatus === "saving" || saveStatus === "dirty" ? "저장 중…" : "자동 저장"}</span>}</p>
         </div>
-        {isManager ? <div className="flex shrink-0 items-center gap-2">
-          <button type="button" aria-expanded={expanded} aria-controls="quarter-options" onClick={() => { setExpanded(!expanded); if (expanded) switchQuarter("base"); }} className="flex min-h-11 items-center gap-1 rounded-xl border border-line bg-card px-3 text-body-sm font-bold text-copy aria-expanded:border-accent aria-expanded:bg-tint aria-expanded:text-accent-strong"><SlidersHorizontal size={16} aria-hidden />쿼터별{customCount ? ` ${customCount}` : ""}</button>
-          <label><span className="sr-only">포메이션 선택</span><select value={lineup.preset} disabled={busy || Boolean(recovery)} onChange={e => edit({ ...lineup, preset: e.target.value })} className="min-h-11 appearance-none rounded-xl border border-line bg-card px-3 text-body font-bold text-fg">{Object.keys(PRESETS).map(p => <option key={p}>{p}</option>)}</select></label>
+        {isManager ? <div className="flex shrink-0 items-center gap-2 max-[372px]:w-full">
+          <button type="button" aria-expanded={expanded} aria-controls="quarter-options" onClick={() => { setExpanded(!expanded); if (expanded) switchQuarter("base"); }} className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-line bg-card px-2 text-body-sm font-bold text-copy aria-expanded:border-accent aria-expanded:bg-tint aria-expanded:text-accent-strong"><SlidersHorizontal size={16} aria-hidden />쿼터별{customCount ? ` ${customCount}` : ""}</button>
+          <label className="flex-1"><span className="sr-only">포메이션 선택</span><select value={lineup.preset} disabled={busy || Boolean(recovery)} onChange={e => edit({ ...lineup, preset: e.target.value })} className="min-h-11 w-full min-w-24 rounded-xl border border-line bg-card px-2 text-title-3 font-bold text-fg">{Object.keys(PRESETS).map(p => <option key={p}>{p}</option>)}</select></label>
         </div> : <span className="text-body-sm text-muted">{lineup.preset}</span>}
       </div>
       {isManager && expanded && <div id="quarter-options" className="space-y-2">
-        <div className="flex gap-1" role="group" aria-label="편집할 라인업">{(["base", ...QUARTERS] as const).map(q => <button type="button" key={q} onClick={() => switchQuarter(q)} aria-pressed={quarter === q} className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-1 text-body-sm font-medium text-muted aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:font-bold aria-pressed:text-accent-strong">{q === "base" ? "기본" : `${q}Q`}{q !== "base" && draft.overrides[q] && <span className="ml-0.5 text-accent" aria-label="별도 배치">•</span>}</button>)}</div>
-        <p className="text-caption text-muted">따로 바꾸지 않은 쿼터는 기본 라인업을 따라가요.{quarter !== "base" && draft.overrides[quarter] && <> <button type="button" onClick={() => { const overrides = { ...draft.overrides }; delete overrides[quarter]; change({ ...draft, overrides }); setPicked(null); }} className="font-bold text-accent">기본으로 되돌리기</button></>}</p>
+        <div className="flex gap-2" role="group" aria-label="편집할 라인업">{(["base", ...QUARTERS] as const).map(q => <button type="button" key={q} onClick={() => switchQuarter(q)} aria-pressed={quarter === q} className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-1 text-body-sm font-medium text-muted aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:font-bold aria-pressed:text-accent-strong">{q === "base" ? "기본" : `${q}Q`}{q !== "base" && draft.overrides[q] && <span className="ml-0.5 text-accent" aria-label="별도 배치">•</span>}</button>)}</div>
+        <p className="text-caption text-muted">따로 바꾸지 않은 쿼터는 기본 라인업을 따라가요.{quarter !== "base" && draft.overrides[quarter] && <> <button type="button" onClick={() => { const overrides = { ...draft.overrides }; delete overrides[quarter]; change({ ...draft, overrides }); setPicked(null); }} className="min-h-11 font-bold text-accent-strong">기본으로 되돌리기</button></>}</p>
       </div>}
       <div ref={boardRef}>
         {isManager && <PickGuide picked={picked} lineup={lineup} pool={pool} onBenchOut={benchOut} onCancel={() => setPicked(null)} />}
@@ -314,7 +314,7 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
         
       </div>
       <section ref={benchRef} className="scroll-mb-24 rounded-2xl border border-line bg-card p-4">
-        <div className="flex items-center justify-between gap-2"><h2 className="text-title-3 font-bold text-fg">대기 선수 <span className="tabular-nums text-muted">{bench.length}</span></h2>{isManager && bench.length > 1 && <div className="flex shrink-0 rounded-xl bg-sunken p-0.5" role="group" aria-label="대기 선수 정렬">{([[true, "덜 뛴 순"], [false, "이름순"]] as const).map(([value, label]) => <button type="button" key={label} aria-pressed={fewestFirst === value} onClick={() => setFewestFirst(value)} className="min-h-9 rounded-[10px] px-3 text-body-sm font-medium text-muted aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-fg aria-pressed:shadow-sm">{label}</button>)}</div>}</div>
+        <div className="flex items-center justify-between gap-2"><h2 className="text-title-3 font-bold text-fg">대기 선수 <span className="tabular-nums text-muted">{bench.length}</span></h2>{isManager && bench.length > 1 && <div className="flex shrink-0 gap-2 rounded-xl bg-sunken p-0.5" role="group" aria-label="대기 선수 정렬">{([[true, "덜 뛴 순"], [false, "이름순"]] as const).map(([value, label]) => <button type="button" key={label} aria-pressed={fewestFirst === value} onClick={() => setFewestFirst(value)} className="min-h-11 rounded-[10px] px-3 text-body-sm font-medium text-muted aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-fg aria-pressed:shadow-sm">{label}</button>)}</div>}</div>
         {isManager && picked?.type === "slot" && <p className="mt-1 text-body-sm text-muted"><b className="font-bold text-accent">{PRESETS[lineup.preset][picked.slot]?.label}</b> 자리에 넣을 선수를 탭하세요.</p>}
         {isManager ? benchGroups.map(group => <div key={group.key}>
           {group.title && <p className="mt-3 text-caption font-bold text-muted">{group.title}</p>}
@@ -322,10 +322,10 @@ export function MatchFormation({ matchId, userId, revision: serverRevision, oppo
             : group.key === "fit" && <p className="mt-1 text-body-sm text-muted">맞는 포지션의 대기 선수가 없어요.</p>}
         </div>)
         : <div className="mt-2 flex flex-wrap gap-2">{bench.map(p => <span key={p.id} className="rounded-lg bg-sunken px-2 py-1 text-body-sm text-copy">{p.name}</span>)}</div>}
-        {pool.length === 0 && <p className="mt-2 text-body-sm text-muted">참석자를 등록하면 라인업을 배치할 수 있어요.{isManager && <> <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/attendance`)} className="font-bold text-accent">참석 관리</button></>}</p>}
+        {pool.length === 0 && <p className="mt-2 text-body-sm text-muted">참석자를 등록하면 라인업을 배치할 수 있어요.{isManager && <> <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/attendance`)} className="min-h-11 font-bold text-accent-strong">참석 관리</button></>}</p>}
         {pool.length > 0 && !bench.length && <p className="mt-2 text-body-sm text-muted">참석자 전원이 배치됐어요.</p>}
       </section>
-      <button type="button" disabled={Boolean(recovery)} onClick={() => { setShareQuarter(quarter === "base" ? 1 : quarter); setSharing(true); }} className={`${primary} flex items-center justify-center gap-2`}><Share2 size={17} />라인업 공유하기</button>
+      <button type="button" disabled={Boolean(recovery)} onClick={() => { setShareQuarter(quarter === "base" ? 1 : quarter); setSharing(true); }} className={`${primary}`}><Share2 size={17} />라인업 공유하기</button>
       </>}
       {isManager && !shareOpen && <button type="button" disabled={busy} onClick={() => void navigate(`/admin/matches/${matchId}/result`)} className="min-h-11 w-full text-body-sm font-bold text-accent">다음: 경기 기록</button>}
     </>}
@@ -360,8 +360,8 @@ function PickGuide({ picked, lineup, pool, onBenchOut, onCancel }: {
     : <><b className="text-accent">{label}</b> 자리 선택됨 · 넣을 대기 선수를 탭하세요</>;
   return <div className="mb-2 flex min-h-11 items-center gap-2 text-body-sm text-muted" role="status">
     <p className="min-w-0 flex-1">{message}</p>
-    {picked?.type === "slot" && slotMember && <button type="button" onClick={() => onBenchOut(picked.slot)} className="min-h-9 shrink-0 rounded-xl border border-line bg-card px-3 text-body-sm font-bold text-copy">대기로 빼기</button>}
-    {picked && <button type="button" onClick={onCancel} className="min-h-9 shrink-0 rounded-xl px-2 text-body-sm font-bold text-accent">취소</button>}
+    {picked?.type === "slot" && slotMember && <button type="button" onClick={() => onBenchOut(picked.slot)} className="min-h-11 min-w-11 shrink-0 rounded-xl border border-line bg-card px-3 text-body-sm font-bold text-copy">대기로 빼기</button>}
+    {picked && <button type="button" onClick={onCancel} className="min-h-11 min-w-11 shrink-0 rounded-xl px-2 text-body-sm font-bold text-accent">취소</button>}
   </div>;
 }
 
@@ -415,7 +415,7 @@ function TeamSplitEditor({ pool, teams, disabled, saveStatus, onChange, onDone }
         <span className="min-w-0 flex-1 truncate text-body-sm">{p.name}</span>
         <div className="flex shrink-0 gap-1" role="group" aria-label={`${p.name} 팀`}>
           {TEAMS.map(t => <button type="button" key={t} disabled={disabled} aria-pressed={teams[p.id] === t} onClick={() => set(p.id, t)}
-            className={`min-h-10 min-w-12 rounded-lg border text-body-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-ink bg-team-b-fill text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
+            className={`min-h-11 min-w-12 rounded-lg border text-body-sm font-bold disabled:opacity-50 ${teams[p.id] === t ? t === "A" ? "border-team-a bg-team-a text-white" : "border-ink bg-team-b-fill text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]" : "border-line bg-sunken text-muted"}`}>{t}</button>)}
         </div>
       </li>)}</ul>}
     <button type="button" disabled={disabled || count("A") === 0} onClick={onDone} className={primary}>A팀 라인업 짜기 →</button>

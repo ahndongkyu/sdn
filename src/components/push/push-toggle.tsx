@@ -85,8 +85,8 @@ export function PushToggle() {
     <div className="flex items-center gap-3 px-4 py-3">
       <Bell size={19} className="text-accent" />
       <div className="flex-1">
-        <div className="text-body-sm">푸시 알림</div>
-        <div className="text-badge text-subtle">
+        <div className="text-body">푸시 알림</div>
+        <div className="text-caption text-subtle">
           {iosNeedsInstall
             ? "아이폰은 '홈 화면에 추가' 후 앱에서 켜주세요"
             : !isClient
@@ -103,13 +103,12 @@ export function PushToggle() {
         aria-checked={enabled}
         onClick={enabled ? disable : enable}
         disabled={busy || !isClient || !supported}
-        className="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40"
-        style={{ background: enabled ? "var(--sdn-blue)" : "var(--sdn-faint)" }}
+        aria-label="푸시 알림"
+        className="icon-button group disabled:opacity-40"
       >
-        <span
-          className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all"
-          style={{ left: enabled ? "22px" : "2px" }}
-        />
+        <span className="flex h-6 w-11 items-center rounded-full bg-muted p-0.5 group-aria-checked:bg-action">
+          <span className="size-5 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-5" />
+        </span>
       </button>
     </div>
   );

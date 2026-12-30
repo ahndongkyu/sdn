@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Play, Shirt, Pencil, Calendar, MapPin, MessageCircle, ChevronRight } from "lucide-react";
-import { getCancelReasonLabel, getMatch, getMatches, getMatchAttendances, getMatchGoals, getMyAttendance, isPast } from "@/lib/data/matches";
+import { getCancelReasonLabel, getMatch, getMatches, getMatchAttendances, getMatchGoals, isPast } from "@/lib/data/matches";
 import { getMatchTalkCount } from "@/lib/data/comments";
 import { getMembers } from "@/lib/data/members";
 import { quarterSummary, readFormation } from "@/lib/formation-layout";
@@ -11,7 +11,7 @@ import { getGuests } from "@/lib/data/guests";
 import { getMyProfile } from "@/lib/data/auth";
 import { formatDateKo, matchCode } from "@/lib/format";
 import { POSITION_BADGE } from "@/lib/mock";
-import { RsvpButtons } from "@/components/match/rsvp-buttons";
+import { DetailRsvp } from "@/components/match/rsvp-buttons";
 import { VideoButton } from "@/components/match/video-button";
 import { ParticipantGrid } from "@/components/match/participant-grid";
 import { MatchCode } from "@/components/match/match-code";
@@ -34,7 +34,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   const myMemberId = (profile?.member_id as string | null) ?? null;
   const role = (profile?.members as { role?: string } | null)?.role;
   const isManager = isManagerRole(role);
-  const myStatus = myMemberId ? await getMyAttendance(id, myMemberId) : "undecided";
+  const myStatus = attendances.find((a) => a.members?.id === myMemberId)?.status ?? null;
   const guests = await getGuests(id);
   const talkCount = await getMatchTalkCount(id);
   const talkActive = talkCount.hasPost || talkCount.comments > 0;
@@ -132,7 +132,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
           )}
           <div className="text-center">
             <div className={`mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl text-badge font-bold ${isSelf ? "bg-team-b-fill text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]" : "bg-sunken text-muted"}`}>{isSelf ? "B" : match.opponent.slice(0, 2)}</div>
-            <div className="text-caption font-bold text-muted">{isSelf ? "B팀" : match.opponent}</div>
+            <div className="break-keep text-caption font-bold text-muted [overflow-wrap:anywhere]">{isSelf ? "B팀" : match.opponent}</div>
           </div>
         </div>
 
@@ -183,8 +183,8 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       {!past && !cancelled && !isManager && (
         <section className="rounded-2xl border border-line bg-card soft-card p-4">
           <h2 className="text-title-3 font-bold text-fg">참석 투표</h2>
-          <div className="mt-3"><RsvpButtons matchId={id} current={myStatus} /></div>
-          <Link href={`/matches/${id}/attend`} className="mt-3 flex min-h-9 items-center gap-1 text-body-sm font-bold text-accent">
+          <div className="mt-3"><DetailRsvp matchId={id} current={myStatus} /></div>
+          <Link href={`/matches/${id}/attend`} className="mt-1 flex min-h-11 items-center gap-1 text-body-sm font-bold text-accent-strong">
             참석 현황 · 댓글 <ChevronRight size={14} aria-hidden />
           </Link>
         </section>
@@ -202,7 +202,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
         </Link>}
         <Link
           href={`/matches/${id}/comment`}
-          className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border bg-card text-body-sm font-bold ${talkActive ? "talk-glow border-accent text-accent" : "border-line text-copy"}`}
+          className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border bg-card text-body-sm font-bold ${talkActive ? "talk-glow border-accent text-accent-strong" : "border-line text-copy"}`}
         >
           <MessageCircle size={16} aria-hidden /> 코멘트{talkActive && talkCount.comments > 0 ? ` ${talkCount.comments}` : ""}
         </Link>
@@ -212,10 +212,10 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
       {/* 참가 선수 */}
       {!cancelled && <div>
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-title-3 font-bold text-fg">참가 선수 <span className="tabular-nums text-muted">{going.length + guests.length}</span></h2>
           {isManager ? (
-            <Link href={`/admin/matches/${id}/attendance`} className="flex min-h-9 items-center gap-0.5 text-body-sm font-bold text-accent">참석 관리<ChevronRight size={14} aria-hidden /></Link>
+            <Link href={`/admin/matches/${id}/attendance`} className="flex min-h-11 items-center gap-1 text-body-sm font-bold text-accent-strong">참석 관리<ChevronRight size={14} aria-hidden /></Link>
           ) : (
             <div className="text-caption text-muted">미정 {counts.undecided} · 불참 {counts.notGoing}</div>
           )}
@@ -241,7 +241,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 function WorkflowRow({ number, next, title, description, href }: { number: number; next: boolean; title: string; description: string; href: string }) {
   return <li className="border-t border-divider first:border-0">
     <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-3">
-      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-body-sm font-bold ${next ? "bg-accent text-white" : "bg-tint text-accent-strong"}`}>{number}</span>
+      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-body-sm font-bold ${next ? "bg-action text-white" : "bg-tint text-accent-strong"}`}>{number}</span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 text-body font-bold text-fg">{title}{next && <Badge tone="accent">다음</Badge>}</span>
         <span className="block truncate text-caption text-muted">{description}</span>

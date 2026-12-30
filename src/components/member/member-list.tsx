@@ -27,13 +27,14 @@ export function MemberList({ members }: { members: MemberRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 rounded-xl border border-divider bg-card px-3 py-3">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-card px-3">
         <Search size={16} className="text-subtle" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="이름·포지션 검색"
-          className="w-full bg-transparent text-body-sm outline-none placeholder:text-subtle"
+          aria-label="이름·포지션 검색"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-title-3 placeholder:text-subtle"
         />
       </div>
 

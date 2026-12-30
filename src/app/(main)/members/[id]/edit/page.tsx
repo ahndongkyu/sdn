@@ -68,7 +68,7 @@ export default async function EditMemberPage({
           </Field>
         )}
 
-        <ConfirmSubmit message="수정 사항을 저장하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-3 text-body-sm font-medium text-white">수정 저장</ConfirmSubmit>
+        <ConfirmSubmit message="수정 사항을 저장하시겠습니까?" className="primary-button btn-glow w-full">수정 저장</ConfirmSubmit>
       </form>
 
       {canDeactivate && (
@@ -94,10 +94,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function NumberRow({ uniform, color, border, defaultValue }: { uniform: string; color: string; border?: boolean; defaultValue: number | string }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2">
       <span className="h-4 w-4 rounded-full" style={border ? { background: "#fff", border: `2px solid ${color}` } : { background: color }} />
       <span className="flex-1 text-body-sm">{uniform}</span>
-      <input name={`number_${uniform}`} type="number" inputMode="numeric" placeholder="번호" defaultValue={defaultValue} className="w-16 rounded-lg border border-line bg-sunken px-2 py-2 text-center text-body-sm" />
+      <input name={`number_${uniform}`} type="number" inputMode="numeric" placeholder="번호" defaultValue={defaultValue} className="min-h-11 w-16 rounded-xl border border-line bg-sunken px-2 text-center text-title-3" />
     </div>
   );
 }

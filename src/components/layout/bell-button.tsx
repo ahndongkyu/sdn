@@ -14,9 +14,9 @@ export function BellButton({ latestAt }: { latestAt: string | null }) {
   }, () => false);
 
   return (
-    <Link href="/notifications" className="relative" aria-label="알림">
+    <Link href="/notifications" className="icon-button relative" aria-label="알림">
       <Bell size={22} className="text-muted" />
-      {unread && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-danger" />}
+      {unread && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger" />}
     </Link>
   );
 }

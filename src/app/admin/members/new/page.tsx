@@ -22,7 +22,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
 
       <form action={createMember} className="space-y-4">
         <Field label="이름">
-          <input name="name" required placeholder="홍길동" className="w-full rounded-lg border border-line bg-card px-3 py-3 text-body-sm" />
+          <input name="name" required placeholder="홍길동" className="input" />
         </Field>
 
         <PositionSelect />
@@ -40,7 +40,7 @@ export default async function NewMemberPage({ searchParams }: { searchParams: Pr
           </Field>
         )}
 
-        <ConfirmSubmit message="이 회원을 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-3 text-body-sm font-medium text-white">
+        <ConfirmSubmit message="이 회원을 등록하시겠습니까?" className="primary-button btn-glow w-full">
           회원 등록
         </ConfirmSubmit>
         <p className="text-center text-badge leading-relaxed text-subtle">
@@ -64,7 +64,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Select({ name, options }: { name: string; options: { v: string; label: string }[] }) {
   return (
-    <select name={name} className="w-full rounded-lg border border-line bg-card px-3 py-3 text-body-sm">
+    <select name={name} className="input">
       {options.map((o) => (
         <option key={o.v} value={o.v}>
           {o.label}
@@ -76,7 +76,7 @@ function Select({ name, options }: { name: string; options: { v: string; label: 
 
 function NumberRow({ uniform, color, border }: { uniform: string; color: string; border?: boolean }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line bg-card px-3 py-2">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-card px-3 py-2">
       <span
         className="h-4 w-4 rounded-full"
         style={border ? { background: "#fff", border: `2px solid ${color}` } : { background: color }}
@@ -87,7 +87,7 @@ function NumberRow({ uniform, color, border }: { uniform: string; color: string;
         type="number"
         inputMode="numeric"
         placeholder="번호"
-        className="w-16 rounded-lg border border-line bg-sunken px-2 py-2 text-center text-body-sm"
+        className="min-h-11 w-16 rounded-xl border border-line bg-sunken px-2 text-center text-title-3"
       />
     </div>
   );

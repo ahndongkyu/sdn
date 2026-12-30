@@ -14,7 +14,7 @@ export function SectionHeader({ title, href, action, extra, as: Tag = "h2" }: { 
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex shrink-0 items-center text-body-sm font-bold text-accent">
+    <Link href={href} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end gap-1 text-body-sm font-bold text-accent-strong">
       {children}<ChevronRight size={14} aria-hidden />
     </Link>
   );

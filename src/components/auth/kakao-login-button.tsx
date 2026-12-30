@@ -14,7 +14,7 @@ export function KakaoLoginButton() {
         window.location.href = "/auth/kakao/login";
       }}
       disabled={loading}
-      className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#fee500] py-4 text-body-sm font-medium text-[#3c1e1e] disabled:opacity-60"
+      className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#fee500] text-body font-bold text-[#3c1e1e] disabled:opacity-60"
     >
       <MessageCircle size={18} /> {loading ? "이동 중…" : "카카오로 시작하기"}
     </button>

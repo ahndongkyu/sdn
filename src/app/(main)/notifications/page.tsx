@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   AlarmClock,
-  
   Bell,
   Calendar,
   CalendarPlus,
@@ -59,9 +58,6 @@ export default async function NotificationsPage() {
         <div className="space-y-6">
           {todayNotifs.length > 0 && <NotificationGroup label="오늘" notifications={todayNotifs} />}
           {weekNotifs.length > 0 && <NotificationGroup label="이번 주" notifications={weekNotifs} />}
-          <div className="flex items-center justify-center gap-1.5 py-2 text-badge text-subtle">
-            <AlarmClock size={13} /> 최근 7일 동안의 알림만 표시됩니다
-          </div>
         </div>
       )}
     </div>
@@ -71,22 +67,22 @@ export default async function NotificationsPage() {
 function NotificationGroup({ label, notifications }: { label: string; notifications: Notif[] }) {
   return (
     <section>
-      <div className="mb-2 flex items-center gap-1.5 px-0.5">
-        <h2 className="text-body-sm font-bold text-fg">{label}</h2>
-        <span className="text-badge text-subtle">{notifications.length}개</span>
+      <div className="mb-2 flex items-center gap-2">
+        <h2 className="text-title-3 font-bold text-fg">{label}</h2>
+        <span className="text-caption text-muted">{notifications.length}개</span>
       </div>
       <div className="border-t border-divider">
         {notifications.map((notification) => (
-          <Link key={notification.id} href={notification.url} className="tap grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-divider px-0.5 py-4">
+          <Link key={notification.id} href={notification.url} className="tap grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 border-b border-divider py-4">
             <NotificationIcon kind={notification.kind} />
             <span className="min-w-0">
               <span className="flex min-w-0 items-baseline gap-2">
-                <strong className="min-w-0 flex-1 truncate text-body-sm font-bold text-fg">{notification.title}</strong>
-                <time className="shrink-0 text-badge text-subtle">{timeAgo(notification.at)}</time>
+                <strong className="min-w-0 flex-1 break-keep text-body font-bold text-fg [overflow-wrap:anywhere]">{notification.title}</strong>
+                <time className="shrink-0 text-caption text-muted">{timeAgo(notification.at)}</time>
               </span>
-              <span className="mt-1 block truncate text-caption text-muted">{notification.body}</span>
+              {notification.body && <span className="mt-1 block break-keep text-body-sm text-copy [overflow-wrap:anywhere]">{notification.body}</span>}
             </span>
-            <ChevronRight size={15} className="text-faint" />
+            <ChevronRight size={16} className="mt-1 text-muted" aria-hidden />
           </Link>
         ))}
       </div>
@@ -95,7 +91,7 @@ function NotificationGroup({ label, notifications }: { label: string; notificati
 }
 
 function NotificationIcon({ kind }: { kind: NotificationKind }) {
-  const common = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full";
+  const common = "flex size-10 shrink-0 items-center justify-center rounded-full";
   if (kind === "notice") {
     return <span aria-label="공지" className={`${common} bg-tint text-accent`}><Megaphone size={17} /></span>;
   }

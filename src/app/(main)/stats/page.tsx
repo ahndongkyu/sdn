@@ -24,13 +24,13 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
       </Link>
 
       {hasSelfGoals && <div className="flex items-center justify-between gap-2">
-        <div className="flex gap-1 rounded-xl border border-line bg-card p-1" role="group" aria-label="득점·도움 기준">
+        <div className="flex shrink-0 gap-2 rounded-xl border border-line bg-card p-1" role="group" aria-label="득점·도움 기준">
           {([[false, "정규 매치"], [true, "자체전 포함"]] as const).map(([value, label]) => (
             <Link key={label} href={`/stats?season=${season}${value ? "&scope=all" : ""}`} aria-current={withSelf === value ? "true" : undefined} replace scroll={false}
-              className={`flex min-h-9 items-center rounded-lg px-3 text-caption font-bold ${withSelf === value ? "bg-tint text-accent" : "text-muted"}`}>{label}</Link>
+              className={`flex min-h-11 items-center rounded-lg px-3 text-body-sm font-bold ${withSelf === value ? "bg-tint text-accent-strong" : "text-muted"}`}>{label}</Link>
           ))}
         </div>
-        <span className="text-badge text-subtle">출석은 자체전 포함</span>
+        <span className="break-keep text-right text-caption text-muted">출석은 자체전 포함</span>
       </div>}
 
       <RankingList stats={stats} />

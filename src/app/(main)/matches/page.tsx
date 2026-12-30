@@ -37,7 +37,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Sear
       <div className="flex items-center justify-between">
         <h1 className="text-title-1 font-bold text-fg">경기 일정</h1>
         {isManager && (
-          <Link href="/admin/matches/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+          <Link href="/admin/matches/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-action px-4 text-body-sm font-bold text-white">
             <Plus size={16} aria-hidden /> 경기 등록
           </Link>
         )}

@@ -19,11 +19,11 @@ export default function NewMatchPage() {
           <div className="flex rounded-xl border border-borderblue bg-card p-1 soft-card">
             <label className="flex-1">
               <input type="radio" name="type" value="match" defaultChecked className="peer hidden" />
-              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">매치</span>
+              <span className="flex min-h-11 items-center justify-center rounded-xl text-body-sm font-bold text-muted transition-colors peer-checked:bg-action peer-checked:text-white">매치</span>
             </label>
             <label className="flex-1">
               <input type="radio" name="type" value="self" className="peer hidden" />
-              <span className="block rounded-xl py-3 text-center text-body-sm font-bold text-muted transition-colors peer-checked:bg-accent peer-checked:text-white">자체전</span>
+              <span className="flex min-h-11 items-center justify-center rounded-xl text-body-sm font-bold text-muted transition-colors peer-checked:bg-action peer-checked:text-white">자체전</span>
             </label>
           </div>
         </Field>
@@ -35,11 +35,11 @@ export default function NewMatchPage() {
             일정
           </div>
           <div className="space-y-3">
-            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2 max-[360px]:grid-cols-1">
               <label htmlFor="match-date" className="text-caption font-bold text-muted">날짜</label>
               <input id="match-date" name="match_date" type="date" required defaultValue={today} className="input schedule-native-input font-medium tabular-nums" />
             </div>
-            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2">
+            <div className="grid grid-cols-[36px_minmax(0,1fr)] items-center gap-2 max-[360px]:grid-cols-1">
               <span className="text-caption font-bold text-muted">시간</span>
               <MatchTimeField />
             </div>
@@ -61,7 +61,7 @@ export default function NewMatchPage() {
           <input name="youtube_url" type="url" placeholder="https://youtu.be/..." className="input" />
         </Field>
 
-        <ConfirmSubmit message="이 경기를 등록하시겠습니까?" className="btn-glow w-full rounded-xl bg-accent py-4 text-body-sm font-bold text-white">경기 등록</ConfirmSubmit>
+        <ConfirmSubmit message="이 경기를 등록하시겠습니까?" className="primary-button btn-glow w-full">경기 등록</ConfirmSubmit>
       </form>
     </div>
   );

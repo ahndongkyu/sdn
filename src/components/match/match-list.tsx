@@ -221,7 +221,7 @@ function NextMatchCard({ match: m, code, hasLineup }: { match: MatchRow; code: s
             : <span className="flex items-baseline gap-1"><span className="text-title-1 font-extrabold tabular-nums text-fg">{left}</span><span className="text-caption font-bold text-muted">일 남음</span></span>}
         </div>
         <div className="mt-2 flex items-center gap-1 text-title-2 font-bold text-fg">
-          <span className="truncate">{titleOf(m)}</span>
+          <span className="min-w-0 break-keep [overflow-wrap:anywhere]">{titleOf(m)}</span>
           <ChevronRight size={20} className="shrink-0 text-faint" aria-hidden />
         </div>
         <dl className="mt-3 space-y-2 text-body text-copy">
@@ -231,7 +231,7 @@ function NextMatchCard({ match: m, code, hasLineup }: { match: MatchRow; code: s
           </div>
           <div className="flex min-w-0 items-center gap-2">
             <dt className="sr-only">장소</dt><MapPin size={16} className="shrink-0 text-muted" aria-hidden />
-            <dd className="truncate">{m.place ?? "장소 미정"}</dd>
+            <dd className="min-w-0 break-keep [overflow-wrap:anywhere]">{m.place ?? "장소 미정"}</dd>
           </div>
           {m.uniform && (
             <div className="flex items-center gap-2">
@@ -263,7 +263,7 @@ function UpcomingRow({ match: m }: { match: MatchRow }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-body font-bold text-fg">{titleOf(m)}</div>
-        <div className="truncate text-caption text-muted">{sub}</div>
+        <div className="break-keep text-caption text-muted [overflow-wrap:anywhere]">{sub}</div>
       </div>
       <Badge tone="neutral">{dday(m.match_date)}</Badge>
     </Link>
@@ -289,7 +289,7 @@ function PastRow({ match: m, isManager }: { match: MatchRow; isManager: boolean 
       </div>
       <div className="min-w-0 flex-1">
         <div className={`truncate text-body font-bold ${cancelled ? "text-muted" : "text-fg"}`}>{titleOf(m)}</div>
-        <div className="truncate text-caption text-muted">{sub}</div>
+        <div className="break-keep text-caption text-muted [overflow-wrap:anywhere]">{sub}</div>
       </div>
       {cancelled ? (
         <span className="inline-flex h-7 min-w-14 items-center justify-center rounded-lg bg-sunken px-3 text-caption font-bold text-muted">취소</span>
@@ -298,7 +298,7 @@ function PastRow({ match: m, isManager }: { match: MatchRow; isManager: boolean 
           {m.score_for} : {m.score_against}
         </span>
       ) : isManager ? (
-        <span className="inline-flex h-7 items-center justify-center rounded-lg bg-warn/15 px-3 text-caption font-bold text-warn">기록 필요</span>
+        <span className="inline-flex h-7 items-center justify-center rounded-lg bg-warn/15 px-3 text-caption font-bold text-copy">기록 필요</span>
       ) : (
         <span className="inline-flex h-7 items-center justify-center rounded-lg bg-sunken px-3 text-caption font-bold text-muted">기록 전</span>
       )}

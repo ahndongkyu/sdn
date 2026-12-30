@@ -11,19 +11,19 @@
   --sdn-navy: #14213d;
   --sdn-text: #2a3242;
   --sdn-muted: #6b7280;
-  --sdn-muted-2: #9198a5;
-  --sdn-faint: #a7abb5;
+  --sdn-muted-2: #626d80;
+  --sdn-faint: #657083;
 
-  --sdn-blue: #2e6bff;
+  --sdn-blue: #245ee9;
   --sdn-blue-strong: #1e4fcc;
   --sdn-blue-tint: #e6edff;
-  --sdn-blue-tint-tx: #2e6bff;
+  --sdn-blue-tint-tx: #245ee9;
 
-  --sdn-danger: #dc2f3c;
+  --sdn-danger: #c42d37;
 
   /* 결과·투표 한 벌: 승리=참석(초록) · 패배=불참(빨강=danger) · 무승부=미정(회색).
      진한 색은 흰 글자용(명암 4.5↑), soft+tx는 배지용 */
-  --sdn-win: #16875f; --sdn-win-soft: #e3f4ee; --sdn-win-tx: #12795a;
+  --sdn-win: #12795a; --sdn-win-soft: #e3f4ee; --sdn-win-tx: #12795a;
   --sdn-lose-soft: #fdecec; --sdn-lose-tx: #c62f38;
   --sdn-draw: #6b7280; --sdn-draw-soft: #eef0f4; --sdn-draw-tx: #4b5262;
   --sdn-warn: #e8912b;
@@ -40,7 +40,7 @@
   --sdn-hero-chip: rgba(255, 255, 255, 0.09);
   --sdn-hero-line: rgba(255, 255, 255, 0.11);
   --sdn-on-hero: #ffffff;
-  --sdn-on-hero-sub: rgba(255, 255, 255, 0.55);
+  --sdn-on-hero-sub: rgba(255, 255, 255, 0.76);
 
   --sdn-divider: #eef1f6;
   --sdn-border: #e4e8f0;
@@ -84,11 +84,12 @@
   --sdn-navy: #eaf0fa;
   --sdn-text: #d6dcea;
   --sdn-muted: #9aa3b5;
-  --sdn-muted-2: #8b93a7;
-  --sdn-faint: #5c6478;
+  --sdn-muted-2: #a9b2c3;
+  --sdn-faint: #a4afc5;
 
   --sdn-blue: #4c82ff;
-  --sdn-blue-strong: #6c9bff;
+  --sdn-blue-strong: #91b5ff;
+  --sdn-blue-button: #3768d6;
   --sdn-blue-tint: rgba(76, 130, 255, 0.16);
   --sdn-blue-tint-tx: #6c9bff;
 
@@ -110,7 +111,7 @@
   --sdn-hero-chip: rgba(255, 255, 255, 0.07);
   --sdn-hero-line: rgba(255, 255, 255, 0.1);
   --sdn-on-hero: #ffffff;
-  --sdn-on-hero-sub: rgba(255, 255, 255, 0.55);
+  --sdn-on-hero-sub: rgba(255, 255, 255, 0.76);
 
   --sdn-divider: rgba(255, 255, 255, 0.08);
   --sdn-border: rgba(255, 255, 255, 0.06);
@@ -137,9 +138,9 @@
   --toast-fg: #131a2b;
 
   /* 참석 투표 색 (다크 — 틸그린/슬레이트/소프트로즈, 남색 팔레트와 조화) */
-  --vote-going: var(--sdn-win);
+  --vote-going: #147963;
   --vote-draw: #2a3450; /* 다크: 선택된 미정 버튼 배경 */
-  --vote-lose: var(--sdn-danger);
+  --vote-lose: #c33642;
 }
 
 /* ===== Tailwind 토큰 매핑 (유틸 클래스가 위 변수 참조 → 다크 자동 전환) ===== */
@@ -152,6 +153,7 @@
   --color-panel: var(--sdn-panel);
   --color-panel-soft: var(--sdn-panel-soft);
   --color-accent: var(--sdn-blue);
+  --color-action: var(--sdn-blue-button, var(--sdn-blue));
   --color-accent-strong: var(--sdn-blue-strong);
   --color-tint: var(--sdn-blue-tint);
   --color-danger: var(--sdn-danger);
@@ -196,7 +198,7 @@
      display 32   큰 숫자(승률·스코어)          title-1 22  탭 페이지 제목
      title-2 18   뒤로가기 화면 제목            title-3 16  카드·섹션 제목
      body 15      이름·상대팀·버튼 (목록 첫 줄)  body-sm 13  장소·날짜·설명 (둘째 줄)
-     caption 12   라벨·메타                     badge 11    배지·칩·하단 탭 (최소 크기)
+     caption 12   라벨·메타·하단 탭              badge 11    배지·칩 (최소 크기)
    모서리: rounded-lg 8 칩 · rounded-xl 12 버튼·입력·작은 칸 · rounded-2xl 16 카드 · rounded-3xl 20 큰 카드·시트 · rounded-full
    여백: 1·2·3·4·5·6·8 단계(4px 단위)만. 1.5(6px)는 아이콘-글자 사이 전용.
      화면 좌우 16 · 카드 사이 12 · 묶음 사이 24 · 카드 안 16(큰 카드 20) · 목록 줄 py-3 px-4 · 버튼 높이 44(주요 48)
@@ -205,6 +207,14 @@
 /* 자체전 B팀(검빨) 넓은 면: 엠블럼·선택 버튼·팀 점·목록 막대 */
 @utility bg-team-b-fill {
   background: var(--sdn-team-b-fill);
+}
+
+@utility primary-button {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-action px-4 py-2 text-body font-bold text-white;
+}
+
+@utility icon-button {
+  @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl;
 }
 
 @theme {
@@ -250,14 +260,19 @@ body {
 
 .input {
   width: 100%;
+  min-height: 44px;
   border-radius: 12px;
   border: 1px solid var(--sdn-border);
   background: var(--sdn-surface);
   padding: 0.625rem 0.75rem;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sdn-ink);
 }
-.input:focus { outline: none; border-color: var(--sdn-blue); }
+.input:focus { border-color: var(--sdn-blue); }
+:is(a, button, select, input, textarea, [contenteditable]):focus-visible {
+  outline: 2px solid var(--sdn-blue-strong);
+  outline-offset: 2px;
+}
 
 /* 터치 기기에서 입력 글자가 16px보다 작으면 iOS가 화면을 확대한다. 유틸리티(레이어)보다 우선 적용. */
 @media (pointer: coarse) {
@@ -361,7 +376,7 @@ body {
 .notice-editor b,
 .notice-content strong,
 .notice-content b { font-weight: 700; color: var(--sdn-ink); }
-.notice-content { min-height: 120px; font-size: 14px; line-height: 1.9; color: var(--sdn-text); overflow-wrap: anywhere; }
+.notice-content { min-height: 120px; font-size: var(--text-body); line-height: 1.6; color: var(--sdn-text); overflow-wrap: anywhere; }
 /* 브랜드 로고 — 블루→네이비 그라데이션 + 글로우 */
 .brand-logo {
   background: linear-gradient(150deg, var(--sdn-blue), #14213d);

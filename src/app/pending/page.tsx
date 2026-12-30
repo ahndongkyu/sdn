@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Check, X } from "lucide-react";
+import { Check, UserPlus, X } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { getMyProfile } from "@/lib/data/auth";
 import { SignupForm } from "@/components/auth/signup-form";
@@ -22,17 +22,17 @@ export default async function PendingPage() {
 
   return (
     <div className="app-shell flex items-center justify-center p-4">
-      <div className="hero-card w-full rounded-2xl px-5 py-8">
-        <div className="relative mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-title-1">🙋</div>
-        <div className="relative mb-1 text-center text-title-3 font-bold text-white">가입 신청</div>
-        <p className="relative mb-5 text-center text-caption leading-relaxed text-onpanelmuted">
+      <div className="hero-card w-full rounded-2xl px-5 py-8 max-[360px]:px-4 max-[360px]:py-5">
+        <div className="relative mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-white/10 max-[360px]:mb-2 max-[360px]:size-10"><UserPlus size={24} aria-hidden /></div>
+        <h1 className="relative mb-1 text-center text-title-2 font-bold text-white">가입 신청</h1>
+        <p className="relative mb-4 text-center text-body-sm leading-relaxed text-onpanelmuted">
           정보를 입력하면 운영진이 확인 후 승인해요
         </p>
 
         {claimed && (
-          <div className="relative mb-4 flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.06] py-2 text-caption text-onpanelmuted">
-            {rejected ? <X size={14} className="text-danger" /> : <Check size={14} className="text-win" />}
-            <span>
+          <div className="relative mb-4 flex items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-body-sm text-onpanelmuted">
+            {rejected ? <X size={16} className="shrink-0 text-white" aria-hidden /> : <Check size={16} className="shrink-0 text-white" aria-hidden />}
+            <span className="break-keep [overflow-wrap:anywhere]">
               <b className="text-white">{claimed}</b> 님 신청이 {rejected ? "거절됐어요 · 정보를 수정해 다시 신청할 수 있어요" : "승인 대기 중"}
             </span>
           </div>
@@ -47,12 +47,12 @@ export default async function PendingPage() {
           submitted={!!claimed && !rejected}
         />
 
-        <div className="relative mt-3 text-center text-badge leading-relaxed text-panel-soft">
+        <div className="relative mt-3 break-keep text-center text-body-sm leading-relaxed text-onpanelmuted">
           이름이 기존 명단과 같으면 기존 기록에 연결하고, 명단에 없으면 새 회원으로 등록해요.
         </div>
 
-        <form action={signOut} className="relative mt-4 text-center">
-          <button className="rounded-xl border border-panel-soft px-5 py-2 text-caption text-onpanelmuted">로그아웃</button>
+        <form action={signOut} className="relative mt-3 text-center">
+          <button className="min-h-11 rounded-xl border border-panel-soft px-5 text-body-sm text-onpanelmuted">로그아웃</button>
         </form>
       </div>
     </div>

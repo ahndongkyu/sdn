@@ -15,7 +15,7 @@ export default async function NoticesPage() {
   return (
     <div className="space-y-4">
       <PageHeader back="/more" title="공지사항" right={isManager && (
-        <Link href="/admin/notices/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+        <Link href="/admin/notices/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-action px-4 text-body-sm font-bold text-white">
           <Plus size={16} aria-hidden /> 작성
         </Link>
       )} />

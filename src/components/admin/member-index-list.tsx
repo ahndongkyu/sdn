@@ -53,35 +53,40 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
     });
   }, [linkFilter, members, position, q]);
 
-  const present = new Set(groups.map((g) => g[0]));
+  const initials = groups.map(([initial]) => initial);
 
-  function scrubTo(clientY: number) {
-    const idx = idxRef.current;
+  function jumpTo(initial: string) {
     const list = listRef.current;
-    if (!idx || !list) return;
-    const rect = idx.getBoundingClientRect();
-    const i = Math.floor(((clientY - rect.top) / rect.height) * INDEX.length);
-    const k = INDEX[Math.max(0, Math.min(INDEX.length - 1, i))];
-    const el = list.querySelector<HTMLElement>(`[data-cho="${k}"]`);
+    if (!list) return;
+    const el = list.querySelector<HTMLElement>(`[data-cho="${initial}"]`);
     if (el) list.scrollTo({ top: el.offsetTop });
   }
 
+  function scrubTo(clientY: number) {
+    const idx = idxRef.current;
+    if (!idx) return;
+    const rect = idx.getBoundingClientRect();
+    const i = Math.floor(((clientY - rect.top) / rect.height) * initials.length);
+    const k = initials[Math.max(0, Math.min(initials.length - 1, i))];
+    if (k) jumpTo(k);
+  }
+
   return (
-    <div>
-      <div className="mb-4">
+    <div className="flex min-h-[calc(100dvh-2rem)] flex-col gap-3">
+      <div className="shrink-0">
         <PageHeader back="/more" title={<>회원 관리 <span className="font-medium text-muted">{members.length}</span></>} right={
-          <Link href="/admin/members/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+          <Link href="/admin/members/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-action px-4 text-body-sm font-bold text-white">
             <UserPlus size={16} aria-hidden /> 회원 등록
           </Link>
         } />
       </div>
 
-      <div className="mb-3 flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-3">
-        <Search size={15} className="text-subtle" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름 검색" className="min-w-0 flex-1 bg-transparent text-body-sm outline-none placeholder:text-subtle" />
+      <div className="flex shrink-0 items-center gap-2 rounded-xl border border-line bg-card px-3">
+        <Search size={18} aria-hidden className="text-muted" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="이름 검색" placeholder="이름 검색" className="min-h-11 min-w-0 flex-1 bg-transparent text-title-3 placeholder:text-subtle" />
       </div>
 
-      <div className="mb-3 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div role="group" aria-label="포지션 필터" className="grid shrink-0 grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-2">
         {POSITIONS.map((value) => {
           const active = position === value;
           const label = value === "all" ? "전체 포지션" : value;
@@ -89,8 +94,9 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
             <button
               key={value}
               type="button"
+              aria-pressed={active}
               onClick={() => setPosition(value)}
-              className={`shrink-0 rounded-full border px-3 py-2 text-badge font-bold ${active ? "border-panel bg-panel text-white" : "border-divider bg-card text-muted"}`}
+              className={`min-h-11 break-keep rounded-xl border text-body-sm font-bold ${active ? "border-panel bg-panel text-white" : "border-line bg-card text-muted"}`}
             >
               {label}
             </button>
@@ -98,15 +104,16 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
         })}
       </div>
 
-      <div className="mb-3 flex gap-1.5">
+      <div role="group" aria-label="카카오 연결 필터" className="grid shrink-0 grid-cols-3 gap-2">
         {LINK_FILTERS.map((filter) => {
           const active = linkFilter === filter.value;
           return (
             <button
               key={filter.value}
               type="button"
+              aria-pressed={active}
               onClick={() => setLinkFilter(filter.value)}
-              className={`rounded-lg px-3 py-2 text-badge font-bold ${active ? "bg-tint text-accent" : "bg-sunken text-subtle"}`}
+              className={`min-h-11 rounded-xl border text-body-sm font-bold ${active ? "border-accent bg-tint text-accent-strong" : "border-line bg-card text-muted"}`}
             >
               {filter.label}
             </button>
@@ -114,28 +121,30 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
         })}
       </div>
 
-      <div className="relative">
-        <div ref={listRef} className="no-scrollbar relative max-h-[calc(100dvh-272px)] overflow-y-auto rounded-xl border border-line bg-card pr-4 soft-card">
+      <div className="relative flex-1 overflow-hidden rounded-2xl border border-line bg-card soft-card" style={{ minHeight: Math.max(240, initials.length * 44 + 2) }}>
+        <div ref={listRef} className={`no-scrollbar absolute inset-0 overflow-y-auto ${initials.length > 1 ? "pr-11" : ""}`}>
           {groups.length === 0 ? (
             <div className="py-10 text-center text-body-sm text-subtle">검색 결과가 없어요.</div>
           ) : (
             groups.map(([c, list]) => (
-              <div key={c}>
-                <div data-cho={c} className="sticky top-0 z-[1] border-b border-divider bg-sunken px-4 py-1 text-badge font-bold text-subtle">{c}</div>
+              <div key={c} data-cho={c}>
+                <div className="sticky top-0 z-[1] border-b border-divider bg-sunken px-4 py-1 text-caption font-bold text-muted">{c}</div>
                 {list.map((m) => {
                   const badge = POSITION_BADGE[m.position1];
                   return (
-                    <Link key={m.id} href={`/members/${m.id}/edit`} className="flex items-center gap-3 border-b border-divider px-4 py-3 last:border-b-0">
-                      <span className="shrink-0 rounded-lg px-2 py-0.5 text-badge" style={{ background: badge.bg, color: badge.fg }}>{m.position1}</span>
-                      <div className="flex min-w-0 flex-1 items-center gap-1.5 text-body-sm font-medium">
-                        <span className="truncate">{m.name}</span>
-                        {m.title && <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-tint px-2 text-badge font-bold text-accent-strong">{m.title}</span>}
+                    <Link key={m.id} href={`/members/${m.id}/edit`} className="flex min-h-14 items-center gap-3 border-b border-divider px-3 py-3 last:border-b-0">
+                      <span className="w-9 shrink-0 rounded-lg py-1 text-center text-caption font-bold" style={{ background: badge.bg, color: badge.fg }}>{m.position1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-body font-bold text-fg [overflow-wrap:anywhere]">{m.name}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption font-medium">
+                          {m.title && <span className="rounded-lg bg-tint px-2 py-0.5 text-accent-strong [overflow-wrap:anywhere]">{m.title}</span>}
+                          <span className={`inline-flex items-center gap-1 ${m.kakaoLinked ? "text-accent-strong" : "text-muted"}`}>
+                            {m.kakaoLinked ? <Link2 size={14} aria-hidden /> : <Link2Off size={14} aria-hidden />}
+                            {m.kakaoLinked ? "카카오 연결" : "미연결"}
+                          </span>
+                        </div>
                       </div>
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-badge font-bold ${m.kakaoLinked ? "bg-tint text-accent" : "border border-divider bg-card text-subtle"}`}>
-                        {m.kakaoLinked ? <Link2 size={11} /> : <Link2Off size={11} />}
-                        {m.kakaoLinked ? "카카오 연결" : "미연결"}
-                      </span>
-                      <Pencil size={14} className="shrink-0 text-faint" />
+                      <Pencil size={16} className="shrink-0 text-muted" aria-hidden />
                     </Link>
                   );
                 })}
@@ -144,27 +153,28 @@ export function MemberIndexList({ members }: { members: AdminMemberRow[] }) {
           )}
         </div>
 
-        {/* 초성 인덱스 (은은 · 있는 자음만 그림자 · 드래그 스크럽) */}
-        <div
-          ref={idxRef}
-          onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); scrubTo(e.clientY); }}
-          onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) scrubTo(e.clientY); }}
-          className="absolute inset-y-1 right-0.5 flex touch-none select-none flex-col justify-center"
-        >
-          {INDEX.map((k) => {
-            const has = present.has(k);
-            return (
-              <span
+        {initials.length > 1 && (
+          <div
+            role="group"
+            aria-label="초성으로 이동"
+            ref={idxRef}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); scrubTo(e.clientY); }}
+            onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) scrubTo(e.clientY); }}
+            className="absolute inset-y-0 right-0 flex w-11 touch-none select-none flex-col bg-card shadow-[-1px_0_0_var(--sdn-divider)]"
+          >
+            {initials.map((k) => (
+              <button
                 key={k}
-                data-k={k}
-                className="px-1 text-center text-[9.5px] font-bold leading-[1.4]"
-                style={has ? { color: "#9aa3b1", textShadow: "0 1px 1.5px rgba(20,33,61,.28)" } : { color: "var(--sdn-faint, #d3d8e0)" }}
+                type="button"
+                aria-label={`${k} 회원으로 이동`}
+                onClick={() => jumpTo(k)}
+                className="flex min-h-11 flex-1 items-center justify-center text-body-sm font-bold text-accent-strong"
               >
                 {k}
-              </span>
-            );
-          })}
-        </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

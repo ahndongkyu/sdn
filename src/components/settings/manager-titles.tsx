@@ -8,7 +8,6 @@ import { setMemberRole } from "@/lib/actions/members";
 import { toast } from "@/lib/toast";
 import { ROLE_LABEL } from "@/lib/roles";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import type { ManagerTitle } from "@/lib/data/titles";
 
 export type StaffRow = { id: string; name: string; role: "manager" | "operator"; title: string | null };
@@ -82,7 +81,7 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
               type="button"
               onClick={() => setPicking((v) => !v)}
               aria-expanded={picking}
-              className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white"
+              className="flex min-h-11 items-center gap-1 rounded-xl bg-action px-4 text-body-sm font-bold text-white"
             >
               <Plus size={15} aria-hidden /> 운영진 추가
             </button>
@@ -96,8 +95,9 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                aria-label="회원 이름 검색"
                 placeholder="회원 이름 검색"
-                className="min-h-11 w-full bg-transparent text-body-sm outline-none placeholder:text-subtle"
+                className="min-h-11 min-w-0 flex-1 bg-transparent text-title-3 placeholder:text-subtle"
               />
             </div>
             <div className="mt-2 max-h-64 overflow-y-auto">
@@ -113,9 +113,9 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
                     className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-sunken"
                   >
                     <Avatar size={28} />
-                    <span className="flex-1 text-body font-medium text-fg">{c.name}</span>
+                    <span className="min-w-0 flex-1 text-body font-medium text-fg [overflow-wrap:anywhere]">{c.name}</span>
                     <span className="text-caption text-muted">{c.position1}</span>
-                    <Plus size={16} className="text-accent" aria-hidden />
+                    <Plus size={16} className="text-accent-strong" aria-hidden />
                   </button>
                 ))
               )}
@@ -128,50 +128,54 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
             <div className="px-4 py-6 text-center text-body-sm text-subtle">운영진이 없어요.</div>
           ) : (
             staff.map((m, i) => (
-              <div key={m.id} className={`flex min-h-14 items-center gap-3 px-4 py-3 ${i < staff.length - 1 ? "border-b border-divider" : ""}`}>
-                <Avatar size={32} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-body font-bold text-fg">{m.name}</span>
-                    {!editable(m) && m.title && <Badge tone="accent">{m.title}</Badge>}
+              <div key={m.id} className={`px-4 py-3 ${i < staff.length - 1 ? "border-b border-divider" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <Avatar size={32} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-body font-bold text-fg [overflow-wrap:anywhere]">{m.name}</div>
+                    {(!isAdmin || !editable(m)) && (
+                      <div className="text-body-sm text-muted [overflow-wrap:anywhere]">
+                        {ROLE_LABEL[m.role]}{!editable(m) && m.title && ` · ${m.title}`}
+                      </div>
+                    )}
                   </div>
-                  {canEdit && isAdmin ? (
-                    <select
-                      value={m.role}
-                      disabled={pending}
-                      onChange={(e) => changeRole(m, e.target.value as "manager" | "operator")}
-                      aria-label={`${m.name} 권한`}
-                      className="mt-0.5 bg-transparent text-caption font-medium text-muted"
-                    >
-                      <option value="manager">운영진</option>
-                      <option value="operator">운영자</option>
-                    </select>
-                  ) : (
-                    <div className="text-caption text-muted">{ROLE_LABEL[m.role]}</div>
-                  )}
-                </div>
-                {editable(m) && (
-                  <>
-                    <select
-                      value={m.title ?? ""}
-                      disabled={pending}
-                      onChange={(e) => assign(m.id, e.target.value)}
-                      aria-label={`${m.name} 직책`}
-                      className="min-h-9 rounded-lg border border-line bg-card px-2 text-body-sm text-fg"
-                    >
-                      <option value="">직책 없음</option>
-                      {titles.map((t) => <option key={t.id} value={t.label}>{t.label}</option>)}
-                    </select>
+                  {editable(m) && (
                     <button
                       type="button"
                       disabled={pending}
                       onClick={() => demote(m)}
                       aria-label={`${m.name} 운영진 해제`}
-                      className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-xl text-subtle"
+                      className="min-h-11 min-w-11 shrink-0 rounded-xl px-2 text-body-sm font-bold text-lose-tx disabled:opacity-50"
                     >
-                      <X size={18} aria-hidden />
+                      해제
                     </button>
-                  </>
+                  )}
+                </div>
+                {editable(m) && (
+                  <div className={`mt-2 grid gap-2 ${isAdmin ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {isAdmin && (
+                      <select
+                        value={m.role}
+                        disabled={pending}
+                        onChange={(e) => changeRole(m, e.target.value as "manager" | "operator")}
+                        aria-label={`${m.name} 권한`}
+                        className="input"
+                      >
+                        <option value="manager">운영진</option>
+                        <option value="operator">운영자</option>
+                      </select>
+                    )}
+                    <select
+                      value={m.title ?? ""}
+                      disabled={pending}
+                      onChange={(e) => assign(m.id, e.target.value)}
+                      aria-label={`${m.name} 직책`}
+                      className="input min-w-0"
+                    >
+                      <option value="">직책 없음</option>
+                      {titles.map((t) => <option key={t.id} value={t.label}>{t.label}</option>)}
+                    </select>
+                  </div>
                 )}
               </div>
             ))
@@ -190,7 +194,7 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
         <section>
           <div className="mb-2 flex min-h-11 items-center justify-between">
             <h2 className="text-title-3 font-bold text-fg">직책 목록</h2>
-            <button type="button" onClick={() => setAdding((v) => !v)} className="flex min-h-11 items-center gap-1 px-1 text-body-sm font-bold text-accent">
+            <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)} className="flex min-h-11 items-center gap-1 px-1 text-body-sm font-bold text-accent-strong">
               <Plus size={15} aria-hidden /> 직책 추가
             </button>
           </div>
@@ -202,10 +206,11 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) addTitle(); }}
+                  aria-label="직책 이름"
                   placeholder="예: 감독, 총무, 주장"
-                  className="input flex-1"
+                  className="input min-w-0 flex-1"
                 />
-                <button type="button" onClick={addTitle} aria-label="직책 추가" className="flex min-h-11 shrink-0 items-center rounded-xl bg-accent px-4 text-white"><Check size={16} /></button>
+                <button type="button" onClick={addTitle} disabled={pending || !label.trim()} aria-label="직책 저장" className="icon-button bg-action text-white disabled:opacity-50"><Check size={18} aria-hidden /></button>
               </div>
             )}
             {titles.length === 0 ? (
@@ -213,16 +218,16 @@ export function ManagerTitles({ titles, staff, candidates, canEdit, isAdmin }: {
             ) : (
               <div className="flex flex-wrap gap-2">
                 {titles.map((t) => (
-                  <span key={t.id} className="flex h-9 items-center gap-1 rounded-full bg-tint pl-3 pr-1 text-body-sm font-bold text-accent-strong">
-                    {t.label}
-                    <button type="button" onClick={() => removeTitle(t.id, t.label)} aria-label={`${t.label} 삭제`} className="flex size-7 items-center justify-center rounded-full text-accent-strong/60">
-                      <X size={13} aria-hidden />
+                  <span key={t.id} className="flex min-h-11 max-w-full items-center gap-1 rounded-xl bg-tint pl-3 text-body-sm font-bold text-accent-strong">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{t.label}</span>
+                    <button type="button" disabled={pending} onClick={() => removeTitle(t.id, t.label)} aria-label={`${t.label} 삭제`} className="icon-button text-accent-strong">
+                      <X size={16} aria-hidden />
                     </button>
                   </span>
                 ))}
               </div>
             )}
-            <p className="mt-3 text-caption text-muted">직책은 이름 옆에 표시만 돼요. 할 수 있는 일은 권한(운영진·운영자)에 따라 정해져요.</p>
+            <p className="mt-3 break-keep text-body-sm text-muted">직책은 이름 옆에 표시만 돼요. 할 수 있는 일은 권한(운영진·운영자)에 따라 정해져요.</p>
           </div>
         </section>
       )}

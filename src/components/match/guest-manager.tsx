@@ -59,7 +59,7 @@ export function GuestManager({ matchId, guests }: { matchId: string; guests: Gue
           disabled={!name.trim() || pending}
           aria-label="용병 추가"
           onClick={() => start(async () => { setError(""); try { const result = await addGuest(matchId, name, pos); if (!result.ok) { setError(result.message); return; } toast(result.message); setName(""); } catch { setError("저장 결과를 확인하지 못했어요. 입력은 유지되니 명단을 확인해주세요."); } })}
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-white disabled:bg-sunken disabled:text-muted"
+          className="icon-button bg-action text-white disabled:bg-sunken disabled:text-muted"
         >
           <Plus size={18} aria-hidden />
         </button>

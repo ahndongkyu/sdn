@@ -121,10 +121,10 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
 
   const current = sel !== null ? rows[sel] : null;
   const missing = scoreOf(team) - recorded(team);
-  const chip = "inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 text-body-sm font-bold";
+  const chip = "inline-flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 rounded-xl px-2 text-body-sm font-bold";
   const nameChip = (p: { id: string; name: string }, onPick: (id: string) => void, tone: string) => (
     <button key={p.id} type="button" onClick={() => onPick(p.id)} className={`${chip} ${tone}`}>
-      <span className="truncate">{p.name.replace(/ \(용병\)$/, "")}</span>{p.id.startsWith("guest:") && <span className="shrink-0 text-badge font-medium text-muted">용병</span>}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{p.name.replace(/ \(용병\)$/, "")}</span>{p.id.startsWith("guest:") && <span className="shrink-0 text-badge font-medium text-muted">용병</span>}
     </button>
   );
 
@@ -134,9 +134,9 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
 
       <fieldset disabled={locked} className="rounded-2xl border border-line bg-card p-4 soft-card disabled:opacity-60">
         <legend className="sr-only">최종 스코어</legend>
-        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-2">
           <ScoreSide label={selfMatch ? "A팀" : "SDN"} value={scoreFor} min={recorded("A")} onChange={(v) => setScore("A", v)} tone={selfMatch ? "text-team-a" : "text-fg"} />
-          <span className="pt-7 text-title-1 font-extrabold text-faint" aria-hidden>:</span>
+          <span className="col-start-2 row-start-2 self-center text-title-1 font-extrabold text-faint" aria-hidden>:</span>
           <ScoreSide label={selfMatch ? "B팀" : opponent} value={scoreAgainst} min={selfMatch ? recorded("B") : 0} onChange={(v) => setScore("B", v)} tone={selfMatch ? "text-team-b" : "text-fg"} />
         </div>
       </fieldset>
@@ -148,7 +148,7 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
             <div className="flex rounded-xl bg-sunken p-0.5" role="group" aria-label="기록할 팀">
               {(["A", "B"] as const).map((t) => (
                 <button key={t} type="button" aria-pressed={team === t} onClick={() => { setTeam(t); done(); }}
-                  className="min-h-10 rounded-[10px] px-4 text-body-sm font-medium text-muted aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-fg aria-pressed:shadow-sm">
+                  className="min-h-11 rounded-[10px] px-4 text-body-sm font-medium text-muted aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-fg aria-pressed:shadow-sm">
                   {t}팀 득점 <span className="tabular-nums">{recorded(t)}</span>
                 </button>
               ))}
@@ -169,7 +169,7 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
                 <li key={row.id ?? `new-${index}`} className={`flex min-h-14 items-center gap-1 border-b border-divider last:border-0 ${sel === index ? "bg-tint" : ""}`}>
                   <button type="button" onClick={() => select(index)} aria-pressed={sel === index} aria-label={`${n + 1}번째 골 ${who} 고치기`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 pl-4 text-left">
                     <span className="w-5 shrink-0 text-body-sm tabular-nums text-muted">{n + 1}</span>
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <span className="text-body font-bold text-fg">{who}</span>
                       {assist && <span className="ml-2 text-caption text-muted">{assist}</span>}
                     </span>
@@ -190,24 +190,24 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
           <section className="rounded-2xl border border-line bg-card p-4 soft-card" aria-live="polite">
             {mode === "assist" && current ? <>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="min-w-0 truncate text-title-3 font-bold text-fg">{nameOf(current.scorer)} 골 · 도움은?</h3>
-                <button type="button" onClick={() => setMode("edit-scorer")} className="shrink-0 text-body-sm font-bold text-accent">득점자 바꾸기</button>
+                <h3 className="min-w-0 break-keep text-title-3 font-bold text-fg [overflow-wrap:anywhere]">{nameOf(current.scorer)} 골 · 도움은?</h3>
+                <button type="button" onClick={() => setMode("edit-scorer")} className="min-h-11 min-w-11 shrink-0 text-body-sm font-bold text-accent-strong">득점자 바꾸기</button>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <button type="button" onClick={() => pickAssist("none")} className={`${chip} border border-dashed border-line text-copy`}>도움 없음</button>
                 <button type="button" onClick={() => pickAssist("")} className={`${chip} border border-dashed border-line text-copy`}>나중에</button>
-                {candidates(team).filter((p) => p.id !== current.scorer).map((p) => nameChip(p, pickAssist, current.assist === p.id ? "bg-accent text-white" : "bg-sunken text-fg"))}
+                {candidates(team).filter((p) => p.id !== current.scorer).map((p) => nameChip(p, pickAssist, current.assist === p.id ? "bg-action text-white" : "bg-sunken text-fg"))}
               </div>
             </> : <>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-title-3 font-bold text-fg">{mode === "edit-scorer" && sel !== null ? "득점자 바꾸기" : "누가 넣었나요?"}</h3>
                 {mode === "edit-scorer" && sel !== null
-                  ? <button type="button" onClick={done} className="shrink-0 text-body-sm font-bold text-accent">취소</button>
+                  ? <button type="button" onClick={done} className="min-h-11 min-w-11 shrink-0 text-body-sm font-bold text-accent-strong">취소</button>
                   : <span className="text-caption text-muted">탭하면 1골 추가</span>}
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {candidates(team).map((p) => nameChip(p, pickScorer, "bg-tint text-accent-strong"))}
-                <button type="button" onClick={() => pickScorer("own")} className={`${chip} border border-dashed border-line text-copy`}>{ownLabel(team)}</button>
+                <button type="button" onClick={() => pickScorer("own")} className={`${chip} break-keep border border-dashed border-line text-copy`}>{ownLabel(team)}</button>
               </div>
             </>}
           </section>
@@ -216,18 +216,18 @@ export function ResultEditor({ matchId, opponent, initialFor, initialAgainst, re
 
       <FixedFormActions>
         {error && <div role="alert" className="text-body-sm text-danger">{error}<button type="button" onClick={() => window.location.assign(`/matches/${matchId}`)} className="block min-h-11 font-bold text-accent">입력 보관하고 최신 기록 보기</button></div>}
-        <button type="button" disabled={locked} onClick={() => save(false)} className="min-h-12 w-full rounded-xl bg-accent px-4 text-body font-bold text-white disabled:opacity-50">{pending ? "저장 중…" : "경기 기록 저장"}</button>
-        <button type="button" disabled={locked} onClick={() => save(true)} className="min-h-11 w-full text-body-sm font-bold text-accent disabled:opacity-50">점수만 저장 · 득점자는 나중에</button>
+        <button type="button" disabled={locked} onClick={() => save(false)} className="primary-button w-full disabled:opacity-50">{pending ? "저장 중…" : "경기 기록 저장"}</button>
+        <button type="button" disabled={locked} onClick={() => save(true)} className="min-h-11 w-full text-body-sm font-bold text-accent-strong disabled:opacity-50">점수만 저장 · 득점자는 나중에</button>
       </FixedFormActions>
     </div>
   );
 }
 
 function ScoreSide({ label, value, min, onChange, tone }: { label: string; value: number; min: number; onChange: (value: number) => void; tone: string }) {
-  const btn = "flex size-11 items-center justify-center rounded-xl bg-sunken text-fg disabled:opacity-40";
+  const btn = "icon-button bg-sunken text-fg disabled:opacity-40";
   return (
-    <div className="min-w-0 text-center">
-      <div className={`truncate text-body-sm font-bold ${tone}`}>{label}</div>
+    <div className="row-span-3 row-start-1 grid min-w-0 grid-rows-subgrid text-center">
+      <div className={`self-end break-keep text-body-sm font-bold [overflow-wrap:anywhere] ${tone}`}>{label}</div>
       <output className="block text-display font-extrabold tabular-nums text-fg" aria-label={`${label} 점수`}>{value}</output>
       <div className="mt-1 flex justify-center gap-2">
         <button type="button" disabled={value <= min} aria-label={`${label} 점수 줄이기`} onClick={() => onChange(Math.max(min, value - 1))} className={btn}><Minus size={16} aria-hidden /></button>

@@ -19,7 +19,7 @@ export function OpponentField({ defaultOpponent = "" }: { defaultOpponent?: stri
           type="button"
           aria-pressed={unspecified}
           onClick={() => setUnspecified((value) => !value)}
-          className={`rounded-xl border px-3 py-2 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+          className={`min-h-11 rounded-xl border px-3 text-body-sm font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent-strong" : "border-borderblue bg-card text-muted"}`}
         >
           상대팀 미정
         </button>

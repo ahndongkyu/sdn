@@ -35,7 +35,7 @@ export function NudgeCard({ matchId, info, summary }: { matchId: string; info: N
   ];
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-4 soft-card" aria-labelledby="nudge-title">
+    <section className="rounded-2xl border border-line bg-card px-4 py-3 soft-card" aria-labelledby="nudge-title">
       <div className="flex items-center justify-between">
         <h2 id="nudge-title" className="text-title-3 font-bold text-fg">응답 현황</h2>
         <span className="text-caption text-muted">회원 투표 기준</span>
@@ -51,8 +51,8 @@ export function NudgeCard({ matchId, info, summary }: { matchId: string; info: N
 
       {count > 0 ? (
         <>
-          <details className="group mt-3 border-t border-divider pt-3">
-            <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between text-body-sm text-muted">
+          <details className="group mt-2 border-t border-divider">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-body-sm text-muted">
               <span>아직 정하지 않은 {count}명</span>
               <ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden />
             </summary>
@@ -68,11 +68,11 @@ export function NudgeCard({ matchId, info, summary }: { matchId: string; info: N
             type="button"
             onClick={send}
             disabled={blocked}
-            className="mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-tint px-4 text-body-sm font-bold text-accent-strong disabled:bg-sunken disabled:text-muted"
+            className="mt-1 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-tint px-4 text-body-sm font-bold text-accent-strong disabled:bg-sunken disabled:text-muted"
           >
             <Bell size={16} aria-hidden /> {pending ? "보내는 중…" : `${count}명에게 투표 알림 보내기`}
           </button>
-          <p className="mt-2 text-center text-caption text-muted">
+          <p className="mt-2 break-keep text-center text-caption text-muted">
             {info.setupNeeded
               ? "DB 업데이트(0026) 적용 후 사용할 수 있어요."
               : info.cooldownUntil

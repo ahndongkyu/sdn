@@ -10,19 +10,19 @@ export default function NewNoticePage() {
 
       <form action={createNotice} className="space-y-4">
         <div>
-          <label htmlFor="notice-title" className="mb-2 block text-caption font-bold text-muted">제목</label>
+          <label htmlFor="notice-title" className="mb-2 block text-body-sm font-bold text-muted">제목</label>
           <input
             id="notice-title"
             name="title"
             required
             maxLength={100}
             placeholder="공지 제목을 입력하세요"
-            className="w-full rounded-2xl border border-borderblue bg-card px-4 py-4 text-title-3 font-bold text-fg outline-none soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
+            className="min-h-12 w-full rounded-xl border border-borderblue bg-card px-4 text-title-3 font-bold text-fg soft-card placeholder:font-medium placeholder:text-faint focus:border-accent"
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-caption font-bold text-muted">내용</label>
+          <label className="mb-2 block text-body-sm font-bold text-muted">내용</label>
           <NoticeEditor />
         </div>
 
@@ -31,7 +31,7 @@ export default function NewNoticePage() {
           등록하면 전체 회원에게 새 공지 알림이 전송됩니다.
         </div>
 
-        <button className="btn-glow flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-4 text-body-sm font-bold text-white">
+        <button className="primary-button btn-glow w-full">
           <Send size={16} /> 공지 등록
         </button>
       </form>

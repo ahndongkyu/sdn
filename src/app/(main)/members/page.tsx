@@ -19,7 +19,7 @@ export default async function MembersPage() {
           멤버 <span className="font-medium text-muted">{roster.length}</span>
         </h1>
         {isManager && (
-          <Link href="/admin/members/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-accent px-4 text-body-sm font-bold text-white">
+          <Link href="/admin/members/new" className="flex min-h-11 items-center gap-1 rounded-xl bg-action px-4 text-body-sm font-bold text-white">
             <UserPlus size={15} /> 회원 등록
           </Link>
         )}

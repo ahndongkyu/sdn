@@ -94,7 +94,7 @@ export function PlaceSearch({
               type="button"
               aria-pressed={unspecified}
               onClick={() => setUnspecified((value) => !value)}
-              className={`rounded-xl border px-3 py-2 text-caption font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent" : "border-borderblue bg-card text-muted"}`}
+              className={`min-h-11 rounded-xl border px-3 text-body-sm font-bold transition-colors ${unspecified ? "border-accent bg-tint text-accent-strong" : "border-borderblue bg-card text-muted"}`}
             >
               장소 미정
             </button>
@@ -116,7 +116,7 @@ export function PlaceSearch({
           <button
             type="button"
             onClick={search}
-            className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-body-sm ${variant === "section" ? "border-borderblue bg-card" : "border-line bg-card justify-center gap-1.5 text-accent"}`}
+            className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-body-sm ${variant === "section" ? "border-borderblue bg-card" : "border-line bg-card justify-center gap-1.5 text-accent"}`}
           >
             <span className={address ? "truncate text-fg" : "text-subtle"}>{address || (variant === "section" ? "주소를 검색하세요" : "주소 찾기")}</span>
             <span className="ml-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-borderblue bg-sunken text-accent"><Search size={15} /></span>
